@@ -1,0 +1,13 @@
+node_modules/
+.DS_Store
+vendor/
+mapbox-token.js
+versione-completa/
+annunci-locali.js
+annunci-email.js
+avvisi-nuovi.json
+annunci*.csv
+server.json
+candidati-web.json
+annunci-pubblici.json
+annunci-pubblici.js

@@ -1,0 +1,775 @@
+<!doctype html>
+<html lang="it">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>Analisi immobiliare di Torino</title
+  ><link rel="stylesheet" href="style.css" />
+  <header>
+    <div class="brand">Analisi immobiliare di Torino</div>
+    <span class="sub"
+      >Un progetto di
+      <a href="https://tongatron.org" target="_blank" rel="noopener"
+        >tongatron.org</a
+      ></span
+    ><button id="sources">Fonti<span class="more-text"> e metodo</span></button
+    ><button id="homeOpen" aria-controls="homePanel" aria-expanded="false">
+      Analisi Appartamento
+    </button>
+  </header>
+  <main>
+    <section>
+      <div class="lede">
+        <h1 id="lede"></h1>
+        <p id="ledeText"></p>
+      </div>
+      <div id="stage" class="stage free">
+        <div id="streetView" hidden>
+          <div id="streetTools">
+            <button id="backAtlas">← Zone</button>
+            <select id="deal" aria-label="Tipo di annuncio">
+              <option>Vendita</option>
+              <option>Affitto</option>
+            </select>
+            <select id="baseMap" aria-label="Stile mappa">
+              <option value="streets-v12">Strade</option>
+              <option value="satellite-streets-v12">Satellite</option>
+              <option value="dark-v11">Scura</option>
+            </select>
+            <button id="buildings" aria-pressed="false">3D</button>
+            <button id="density" aria-pressed="false">Densità</button>
+            <button id="fitAds">Inquadra tutti</button>
+          </div>
+          <div id="streets"></div>
+        </div>
+        <canvas
+          id="map"
+          aria-label="Mappa di Torino per macrozone. Puoi selezionare la zona anche dalla classifica."
+        ></canvas>
+        <div class="top">
+          <div class="period">
+            <nav id="modes" aria-label="Valore mostrato">
+              <button>Vendita</button><button>Affitto</button
+              ><button>Resa lorda</button>
+            </nav>
+            <button
+              class="info"
+              id="modeInfo"
+              aria-label="Cosa indicano vendita, affitto e resa lorda"
+              aria-haspopup="dialog"
+              aria-controls="modeSource"
+            >
+              <span>i</span>
+            </button>
+          </div>
+          <div
+            class="period"
+            role="group"
+            aria-label="Periodo dei prezzi degli annunci"
+          >
+            <button id="prev">Nov 2025*</button
+            ><button id="now">Nov 2026</button>
+            <button
+              class="info"
+              id="priceInfo"
+              aria-label="Fonti dei prezzi di novembre 2025 e 2026"
+              aria-haspopup="dialog"
+              aria-controls="priceSource"
+            >
+              <span>i</span>
+            </button>
+          </div>
+        </div>
+        <div class="spatial">
+          <button id="unbrush" hidden>Mostra tutta Torino</button>
+          <span id="focusHint">Seleziona una zona sulla mappa</span>
+          <div id="focusCard" hidden>
+            <div class="focusTop">
+              <strong id="focusName" aria-live="polite"></strong
+              ><button id="focusClose" aria-label="Togli l’evidenza">✕</button>
+            </div>
+            <div><b id="focusValue"></b> <span id="focusYear"></span></div>
+            <small id="focusNote"></small>
+            <div id="focusPlot"></div>
+            <small id="focusText"></small>
+            <button id="focusMore">Vedi l’andamento →</button>
+          </div>
+        </div>
+        <div class="tools">
+          <button id="plus" aria-label="Ingrandisci">+</button
+          ><button id="minus" aria-label="Riduci">−</button
+          ><button id="turn" title="Ruota la mappa" aria-label="Ruota la mappa">
+            ↻</button
+          ><button
+            id="reset"
+            title="Ripristina vista"
+            aria-label="Ripristina vista"
+          >
+            ⌖
+          </button>
+        </div>
+        <div id="tip" hidden></div>
+        <div class="bottom">
+          <div id="legend" class="volume zoned"></div>
+          <div class="film">
+            <div id="filmBar" hidden>
+              <b id="filmYear"></b><span id="filmText"></span>
+              <button id="filmPlay"></button
+              ><input
+                id="filmRange"
+                type="range"
+                step="1"
+                aria-label="Anno mostrato"
+              /><button id="filmClose" aria-label="Chiudi il filmato">✕</button>
+            </div>
+            <div class="filmActions">
+              <button id="filmStart"></button>
+              <button
+                class="info"
+                id="omiInfo"
+                aria-label="Fonte e metodo dei valori OMI"
+                aria-haspopup="dialog"
+                aria-controls="omiSource"
+              >
+                <span>i</span>
+              </button>
+            </div>
+            <small id="hint"
+              >Trascina per ruotare · Maiusc + clic per scegliere più
+              zone</small
+            >
+          </div>
+        </div>
+      </div>
+    </section>
+    <aside>
+      <div class="tabs" role="tablist" aria-label="Pannello">
+        <button
+          id="tabZones"
+          role="tab"
+          aria-selected="true"
+          aria-controls="zonePanel"
+        >
+          Zone</button
+        ><button
+          id="tabTrend"
+          role="tab"
+          aria-selected="false"
+          aria-controls="trendPanel"
+        >
+          Andamento</button
+        ><button
+          id="tabGrowth"
+          role="tab"
+          aria-selected="false"
+          aria-controls="growthPanel"
+        >
+          Crescita
+        </button>
+        <button
+          id="tabAds"
+          role="tab"
+          aria-selected="false"
+          aria-controls="adPanel"
+        >
+          Annunci (beta)
+        </button>
+      </div>
+      <div id="zonePanel" role="tabpanel" aria-labelledby="tabZones">
+        <div class="analysis">
+          <div class="line">
+            <strong>Zone in 3D</strong><button id="clear">Azzera filtri</button>
+          </div>
+          <details id="picker">
+            <summary>
+              <span>Zone</span><b id="pickName" aria-live="polite"></b>
+            </summary>
+            <div class="pick">
+              <label class="all"
+                ><input id="pickAll" type="checkbox" checked /><span
+                  >Tutta Torino</span
+                ></label
+              >
+              <button id="pickMine" hidden></button>
+              <input
+                id="search"
+                type="search"
+                placeholder="Cerca quartiere o macrozona"
+                aria-label="Cerca quartiere o macrozona"
+              />
+              <div id="pickList" role="group" aria-label="Macrozone"></div>
+              <p id="pickNone" hidden>Nessuna zona con questo nome.</p>
+              <button id="pickSave" hidden>
+                ★ Salva come zone di interesse
+              </button>
+              <button id="pickForget" hidden>Dimentica le mie zone</button>
+            </div>
+          </details>
+          <div class="line">
+            <b id="rangeTitle"></b><span id="count" aria-live="polite"></span>
+          </div>
+          <div id="hist"></div>
+          <div class="line bounds">
+            <label>Min <input type="number" step="any" id="low" /></label
+            ><label>Max <input type="number" step="any" id="high" /></label>
+          </div>
+          <small id="summary"></small>
+        </div>
+        <div class="pad">
+          <div class="eyebrow" id="caption"></div>
+          <h2 id="area"></h2>
+          <div id="price"></div>
+          <div id="reference"></div>
+          <div id="splitNote" hidden>
+            <p id="splitText"></p>
+            <button id="splitOpen">Vedi l’andamento</button>
+          </div>
+          <div id="stats"></div>
+          <div id="trend"></div>
+          <div class="calc">
+            <label for="sqm"
+              >Superficie
+              <input id="sqm" type="number" min="1" max="2000" value="80" />
+              m²</label
+            ><strong id="amount"></strong>
+          </div>
+          <p id="warning"></p>
+        </div>
+        <div class="ranktop">
+          <b id="rankTitle">Macrozone</b><button id="sort">Decrescente</button>
+        </div>
+        <div id="rank"></div>
+      </div>
+      <div
+        id="trendPanel"
+        role="tabpanel"
+        aria-labelledby="tabTrend"
+        class="panel"
+        hidden
+      >
+        <p id="trendEmpty">
+          Scegli Vendita o Affitto sopra la mappa per vedere l’andamento.
+        </p>
+        <div id="trendBody">
+          <h2 id="trendHead"></h2>
+          <div id="facts"></div>
+          <h3>Valore al m² dal 2004</h3>
+          <div class="keys" id="trendKeys"></div>
+          <div class="plot">
+            <div id="trendPlot" class="linePlot"></div>
+            <div id="trendTip" class="chartTip" hidden></div>
+          </div>
+          <p id="trendNote"></p>
+          <p id="trendGaps"></p>
+          <div id="insideBox">
+            <h3>I quartieri dentro la macrozona</h3>
+            <p id="insideText"></p>
+            <ul id="inside" class="inside"></ul>
+            <details id="pastBox">
+              <summary>Zone in vigore fino al 2024</summary>
+              <ul id="past" class="inside"></ul>
+            </details>
+          </div>
+          <h3>Chi è salito e chi è sceso</h3>
+          <div id="starts" role="group" aria-label="Periodi principali"></div>
+          <p id="balance"></p>
+          <div class="line">
+            <select id="since" aria-label="Periodo del confronto"></select>
+          </div>
+          <div id="changes"></div>
+          <p id="missing"></p>
+          <details>
+            <summary>Tabella dei valori</summary>
+            <table>
+              <thead>
+                <tr>
+                  <th>Anno</th>
+                  <th>Torino</th>
+                  <th id="trendCol"></th>
+                </tr>
+              </thead>
+              <tbody id="trendTable"></tbody>
+            </table>
+          </details>
+          <p>
+            Dati: Agenzia delle Entrate - OMI, tramite
+            <a
+              href="https://3eurotools.it/api-quotazioni-immobiliari"
+              target="_blank"
+              rel="noopener"
+              >3eurotools.it</a
+            >. Abitazioni civili in stato normale, valori non corretti per
+            l’inflazione. Non sono i prezzi degli annunci usati nelle altre
+            schede.
+          </p>
+        </div>
+      </div>
+      <div
+        id="growthPanel"
+        class="panel"
+        role="tabpanel"
+        aria-labelledby="tabGrowth"
+        hidden
+      >
+        <h2>Quartieri in crescita</h2>
+        <p>
+          Confronta le quotazioni di vendita e i canoni delle zone OMI di tutta
+          Torino. Il confronto termina al primo semestre 2026.
+        </p>
+        <div id="growthView">
+          <div class="keys">
+            <span><i class="listed"></i><span id="growthKey"></span></span
+            ><span><i class="rest"></i>Altre zone</span
+            ><span class="growthHint">Seleziona un punto per i dettagli</span>
+          </div>
+          <div class="plot">
+            <div id="growthPlot"></div>
+            <div id="growthTip" class="chartTip" hidden></div>
+          </div>
+        </div>
+        <div id="growthCard" aria-live="polite"></div>
+        <div class="growthFilters">
+          <label
+            >Anno di partenza<select id="growthFrom">
+              <option>2024</option>
+              <option selected>2025</option>
+            </select></label
+          >
+          <label
+            >Massimo €/m²<input
+              id="growthMax"
+              type="number"
+              min="0"
+              placeholder="Nessun limite"
+          /></label>
+          <label
+            >Ordina per<select id="growthSort">
+              <option value="sale">Crescita prezzi</option>
+              <option value="rent">Crescita affitti</option>
+              <option value="cost">Prezzo più basso</option>
+            </select></label
+          >
+          <label
+            >In aumento<select id="growthFilter">
+              <option value="both">Prezzi e affitti</option>
+              <option value="sale">Prezzi</option>
+              <option value="rent">Affitti</option>
+              <option value="all">Tutte le zone</option>
+            </select></label
+          >
+        </div>
+        <p id="growthCount" aria-live="polite"></p>
+        <div class="growthRow growthHeading">
+          <span>Zona OMI</span><span>Vendita</span><span>Affitto</span>
+        </div>
+        <div id="growthCity"></div>
+        <div id="growthList"></div>
+        <p>
+          Gli aumenti passati non garantiscono rendimenti futuri. Verifica
+          costi, stato dell’immobile e domanda locale.
+        </p>
+        <details>
+          <summary>Fonti e calcolo</summary>
+          <p>
+            Quotazioni OMI dell’Agenzia delle Entrate tramite
+            <a
+              href="https://3eurotools.it/api-quotazioni-immobiliari"
+              target="_blank"
+              rel="noopener"
+              >3eurotools.it</a
+            >. Per le abitazioni civili in stato normale confrontiamo i punti
+            medi degli intervalli al m². L’affitto è mensile.
+          </p>
+          <p>
+            La variazione complessiva è il rapporto tra valore finale e
+            iniziale, meno uno, espresso in percentuale. Si confrontano i valori
+            annuali con il primo semestre 2026. La mediana di Torino usa tutte
+            le zone confrontabili prima dei filtri. I confini OMI sono cambiati
+            nel 2024. L’associazione alle macrozone della mappa è
+            approssimativa.
+          </p>
+        </details>
+      </div>
+      <div id="adPanel" role="tabpanel" aria-labelledby="tabAds" hidden>
+        <div class="betaNotice">
+          <strong>Aurora</strong>
+          <p>
+            La funzione è in sviluppo e per ora è limitata alla zona Aurora.
+          </p>
+        </div>
+        <p id="feedStatus" role="status"></p>
+        <p id="streetStatus" role="status"></p>
+        <p id="adEmpty"></p>
+        <div id="adBody" hidden>
+          <p id="adCount"></p>
+          <h2>Prezzo al m² e superficie</h2>
+          <div class="keys">
+            <span><i class="below"></i>Sotto la media</span
+            ><span><i class="near"></i>Entro il 10%</span
+            ><span><i class="above"></i>Sopra la media</span>
+          </div>
+          <div class="plot">
+            <div id="adPlot"></div>
+            <div id="plotTip" class="chartTip" hidden></div>
+          </div>
+          <p>
+            Confronto con la media di novembre 2026 dell’intera macrozona, che
+            può unire quartieri molto diversi.
+          </p>
+          <h2>Immobili simili</h2>
+          <div class="want">
+            <label
+              >Superficie m²<input
+                id="wantSqm"
+                type="number"
+                min="10"
+                max="2000"
+                value="80" /></label
+            ><label
+              >Piano<input
+                id="wantFloor"
+                type="number"
+                min="0"
+                max="40"
+                placeholder="Tutti" /></label
+            ><label
+              >Ascensore<select id="wantLift">
+                <option value="">Indifferente</option>
+                <option value="sì">Sì</option>
+                <option value="no">No</option>
+              </select></label
+            ><label
+              >Stato<select id="wantState">
+                <option value="">Indifferente</option>
+                <option>da ristrutturare</option>
+                <option>buono</option>
+                <option>ristrutturato</option>
+                <option>nuovo</option>
+              </select></label
+            >
+          </div>
+          <div id="similar" aria-live="polite"></div>
+          <h2>Elenco</h2>
+          <ul id="adList"></ul>
+        </div>
+      </div>
+      <div
+        id="homePanel"
+        role="region"
+        aria-labelledby="homeOpen"
+        class="panel"
+        hidden
+      >
+        <h2>Quanto ha reso la tua casa?</h2>
+        <form id="homeForm" novalidate>
+          <label class="wide"
+            >Indirizzo con civico
+            <span class="find"
+              ><input
+                name="address"
+                placeholder="Via Po 10"
+                autocomplete="off"
+              /><button type="button" id="homeFind">Trova</button></span
+            ></label
+          >
+          <label class="wide"
+            >Oppure scegli il quartiere<select name="unit">
+              <option value="">Scegli…</option>
+            </select></label
+          >
+          <label
+            >Superficie m²<input
+              name="mq"
+              inputmode="decimal"
+              placeholder="80"
+              autocomplete="off" /></label
+          ><label
+            >Anno di acquisto<select name="year">
+              <option value="">Scegli…</option>
+            </select></label
+          ><label class="wide"
+            >Prezzo pagato €<input
+              name="paid"
+              inputmode="decimal"
+              placeholder="150.000"
+              autocomplete="off"
+          /></label>
+          <button id="homeGo">Analizza l’investimento</button>
+          <button type="button" id="homeForget" hidden>Cancella i dati</button>
+        </form>
+        <p id="homeStatus" role="status"></p>
+        <div id="homeResult" hidden>
+          <p id="homeWhere"></p>
+          <h2 id="homeHead"></h2>
+          <p id="homeSub"></p>
+          <label id="homeRealBox"
+            ><input id="homeReal" type="checkbox" autocomplete="off" />
+            Considera l’inflazione</label
+          >
+          <div id="homeFacts"></div>
+          <ul id="homeList"></ul>
+          <div id="homeChart">
+            <h3 id="homeChartTitle"></h3>
+            <div class="keys" id="homeKeys"></div>
+            <div class="plot">
+              <div id="homePlot" class="linePlot"></div>
+              <div id="homeTip" class="chartTip" hidden></div>
+            </div>
+          </div>
+          <h3>Come leggere la stima</h3>
+          <p id="homeHow"></p>
+          <p>
+            Non conta notaio, imposte, agenzia, lavori, mutuo e spese. È un
+            confronto statistico, non una perizia né un consiglio finanziario.
+          </p>
+        </div>
+      </div>
+      <footer>
+        Prezzi richiesti · Immobiliare.it<br />Base geografica · Città di
+        Torino, 2020<br />* Novembre 2025 ricostruito dalle variazioni annue.<br />Un
+        progetto di
+        <a href="https://tongatron.org" target="_blank" rel="noopener"
+          >Giovanni Bindi · tongatron.org</a
+        ><br /><a
+          href="https://github.com/tongatron/analisi-immobiliare-torino"
+          target="_blank"
+          rel="noopener"
+          >Codice su GitHub</a
+        >, licenza MIT
+      </footer>
+    </aside>
+  </main>
+  <dialog class="sourceNote" id="modeSource" aria-labelledby="modeHeading">
+    <h2 id="modeHeading">Vendita, affitto, resa lorda</h2>
+    <p>
+      <strong>Vendita.</strong> Prezzo medio richiesto negli annunci, in euro al
+      metro quadro.
+    </p>
+    <p>
+      <strong>Affitto.</strong> Canone medio richiesto, in euro al metro quadro
+      al mese. Per un appartamento di 80 m², 13 €/m² significano 1.040 € al
+      mese.
+    </p>
+    <p>
+      <strong>Resa lorda.</strong> Canone di un anno diviso per il prezzo di
+      vendita: affitto mensile × 12 / prezzo. Non toglie tasse, spese e mesi
+      sfitti, quindi il guadagno reale è più basso.
+    </p>
+    <p>
+      <strong>Zona evidenziata.</strong> Seleziona una zona sulla mappa per
+      colorarla di arancione. Il riquadro mostra la cifra degli annunci e, nel
+      grafico, l’andamento dal 2004 secondo le quotazioni OMI dell’Agenzia delle
+      Entrate. Sono misure diverse: i valori non coincidono.
+    </p>
+    <form method="dialog"><button>Chiudi</button></form>
+  </dialog>
+  <dialog class="sourceNote" id="priceSource" aria-labelledby="priceHeading">
+    <h2 id="priceHeading">Prezzi degli annunci</h2>
+    <p>
+      <strong>Novembre 2026.</strong> Le medie di vendita e affitto provengono
+      da
+      <a
+        href="https://www.immobiliare.it/mercato-immobiliare/piemonte/torino/"
+        target="_blank"
+        rel="noopener"
+        >Immobiliare.it, mercato di Torino</a
+      >. Sono gli importi richiesti negli annunci. Il prezzo concordato alla
+      firma può essere diverso.
+    </p>
+    <p>
+      <strong>Novembre 2025*.</strong> L’asterisco indica una stima. Per ogni
+      zona dividiamo il valore del 2026 per uno più la variazione annua espressa
+      in decimali. L’arrotondamento delle percentuali può incidere sul
+      risultato.
+    </p>
+    <p>
+      Il portale raggruppa Aurora, Barriera di Milano e Rebaudengo. La mappa
+      distingue Aurora ma applica la stessa media alle due aree.
+    </p>
+    <form method="dialog"><button>Chiudi</button></form>
+  </dialog>
+  <dialog class="sourceNote" id="omiSource" aria-labelledby="omiHeading">
+    <h2 id="omiHeading">Quotazioni OMI di Torino</h2>
+    <p>
+      La serie usa le quotazioni dell’Osservatorio del Mercato Immobiliare
+      dell’Agenzia delle Entrate, tramite
+      <a
+        href="https://3eurotools.it/api-quotazioni-immobiliari"
+        target="_blank"
+        rel="noopener"
+        >3eurotools.it</a
+      >. Per le abitazioni civili in stato normale usiamo il punto medio tra la
+      quotazione minima e quella massima al m².
+    </p>
+    <p>
+      <strong>Dal 2004 al 2026.</strong> L’ultimo dato disponibile copre il
+      primo semestre del 2026. Altezza e colore indicano il valore dell’anno
+      mostrato.
+    </p>
+    <p>
+      <strong>Dal 2024</strong> sono cambiati i confini di alcune zone OMI. Per
+      collegare i periodi usiamo la variazione media delle zone presenti in due
+      anni consecutivi. Il confronto è approssimativo.
+    </p>
+    <form method="dialog"><button>Chiudi</button></form>
+  </dialog>
+  <dialog id="dialog">
+    <form method="dialog"><button>Chiudi</button></form>
+    <h2>Fonti e metodo</h2>
+    <h3>Prezzi e affitti</h3>
+    <p>
+      <a
+        href="https://www.immobiliare.it/mercato-immobiliare/piemonte/torino/"
+        target="_blank"
+        rel="noopener"
+        >Immobiliare.it, mercato di Torino</a
+      >. Rilevazione di novembre 2026 per 17 macrozone residenziali. Il portale
+      unisce Aurora, Barriera di Milano e Rebaudengo: noi mostriamo Aurora a
+      parte, e le due zone hanno lo stesso prezzo. Nelle mediane contano come
+      due zone. Sono prezzi medi richiesti negli annunci. Rogiti, canoni
+      effettivi e valutazioni di singoli immobili possono differire. Il valore
+      cittadino è quello pubblicato dal portale.
+    </p>
+    <p>
+      Per novembre 2025 dividiamo ciascun valore 2026 per uno più la variazione
+      annua in forma decimale. Le percentuali pubblicate sono arrotondate. Il
+      confronto riguarda due mesi omologhi. I dati sono statici e la fonte
+      online può aggiornarsi.
+    </p>
+    <h3>Perché due periodi diversi</h3>
+    <p>
+      I pulsanti dei periodi mostrano i prezzi richiesti su Immobiliare.it:
+      abbiamo solo novembre 2026, più novembre 2025 ricostruito. Il filmato e la
+      scheda Andamento usano le quotazioni OMI dell’Agenzia delle Entrate,
+      disponibili per ogni anno dal 2004. Sono misure diverse e i valori non
+      coincidono.
+    </p>
+    <h3>Come leggere la mappa</h3>
+    <p>
+      <a
+        href="https://www.dati.gov.it/node/view-dataset/dataset?id=30ca3c4a-1979-4fe0-97f3-d05d16bc6d26"
+        target="_blank"
+        rel="noopener"
+        >Città di Torino, Numerazione civica 2020</a
+      >
+      ·
+      <a
+        href="https://creativecommons.org/licenses/by/4.0/deed.it"
+        target="_blank"
+        rel="noopener"
+        >CC BY 4.0</a
+      >. La base è un disegno ricavato dai civici WGS84 visibili nel riquadro,
+      collegando punti vicini della stessa via. Non rappresenta la viabilità
+      ufficiale.
+    </p>
+    <p>
+      Nella vista 3D ogni macrozona diventa un volume: l’altezza parte da zero
+      ed è proporzionale al valore. Il colore indica il valore. Le zone quasi
+      bianche non hanno dati. La scala resta fissa tra periodi e filtri.
+      L’arancione indica la zona selezionata.
+    </p>
+    <h3>Zone e annunci</h3>
+    <p>
+      I confini sono le 94 zone statistiche della
+      <a href="https://www.dati.gov.it/" target="_blank" rel="noopener"
+        >Città di Torino</a
+      >, CC BY 4.0, semplificate su una griglia di 5 metri. Le abbiamo
+      raggruppate noi in 18 zone, a partire dalle 17 macrozone del portale, che
+      non ne pubblica i confini: l’abbinamento è approssimato e ogni zona mostra
+      il prezzo della sua macrozona.
+    </p>
+    <p>
+      La scheda Annunci (beta) copre solo Aurora, che nella mappa comprende
+      Borgata Aurora, Borgo Dora - Valdocco e Borgo Rossini. La raccolta
+      automatica usa schede pubbliche di Immobiliare.it e Idealista. La data
+      indica la rilevazione, la disponibilità va verificata sulla fonte. Le
+      schede pubbliche scadono dopo 14 giorni senza conferma. La densità mostra
+      il numero di annunci vicini, indipendentemente dal prezzo. La cartografia
+      stradale è fornita da Mapbox. L’indirizzo diventa un punto con i civici
+      comunali del 2020, senza servizi esterni. Se il civico manca, la posizione
+      usa il più vicino nella stessa via.
+    </p>
+    <p>
+      La somiglianza somma le differenze di superficie, piano, ascensore e
+      stato. Uno scarto del 20% sulla superficie pesa come due piani o come
+      l’ascensore diverso. Un dato mancante conta mezzo punto. La fascia va dal
+      prezzo al m² più basso al più alto dei cinque annunci più simili.
+    </p>
+    <h3>Andamento</h3>
+    <p>
+      La scheda usa le quotazioni dell’Osservatorio del Mercato Immobiliare:
+      punto medio fra minimo e massimo, abitazioni civili in stato normale. Il
+      2026 comprende solo il primo semestre. Nel 2024 l’Agenzia ha rivisto le
+      zone: per unire i periodi usiamo, anno per anno, la variazione media delle
+      zone presenti in entrambi. Torino è una media semplice delle zone, senza
+      pesi per le vendite. L’abbinamento alle macrozone è nostro. Lo stesso
+      codice può avere cambiato perimetro. Aurora è separata da Barriera di
+      Milano e Rebaudengo: dal 2024 usa le zone OMI Aurora e Porta Palazzo -
+      Maria Ausiliatrice, prima le zone Porta Palazzo e Palermo. Il raccordo è
+      nostro e approssimato.
+    </p>
+    <h3>Analisi Appartamento</h3>
+    <p>
+      La stima confronta due valori. Il primo aggiorna il prezzo pagato con
+      l’andamento OMI della zona dall’anno di acquisto. Il secondo moltiplica il
+      valore medio OMI di oggi per i metri quadri. Se la serie della zona non
+      copre quell’anno, usiamo l’andamento di Torino. Il confronto con
+      l’inflazione è facoltativo e usa l’indice
+      <a
+        href="https://tno.camcom.it/sites/default/files/allegati/Studi-Prezzi/indice-istat-foi-annuo_2025.pdf"
+        target="_blank"
+        rel="noopener"
+        >ISTAT FOI senza tabacchi</a
+      >: medie annue fino al 2025, poi
+      <a
+        href="https://www.istat.it/comunicato-stampa/prezzi-al-consumo-ottobre-2026/"
+        target="_blank"
+        rel="noopener"
+        >ottobre 2026</a
+      >. Le variazioni sono arrotondate a un decimale. I dati della casa restano
+      nel browser.
+    </p>
+    <h3>Filtri e confronti</h3>
+    <p>
+      Le barre contano le macrozone per fascia. La mediana dà lo stesso peso a
+      ciascuna zona visibile. I limiti si applicano ai valori visualizzati.
+    </p>
+    <h3>Calcoli</h3>
+    <p>
+      Resa lorda = affitto mensile al m² × 12 / prezzo di vendita al m². È un
+      rapporto tra medie di annunci diversi. Esclude periodi sfitti, oneri,
+      tasse e finanziamento. La simulazione moltiplica le medie per la
+      superficie scelta, senza correzioni per piano o stato. La mappa usa una
+      proiezione 3D realizzata in Canvas.
+    </p>
+    <h3>Codice e autore</h3>
+    <p>
+      Un progetto di
+      <a href="https://tongatron.org" target="_blank" rel="noopener"
+        >Giovanni Bindi, tongatron.org</a
+      >. Il codice è su
+      <a
+        href="https://github.com/tongatron/analisi-immobiliare-torino"
+        target="_blank"
+        rel="noopener"
+        >GitHub</a
+      >
+      con licenza MIT: puoi riusarlo citando la fonte. I dati restano delle
+      rispettive fonti, con le loro condizioni.
+    </p>
+  </dialog>
+  <script src="dati.js"></script>
+  <script src="zone.js"></script>
+  <script src="storico.js"></script>
+  <script src="annunci.js"></script>
+  <script src="andamento.js"></script>
+  <script src="crescita.js"></script>
+  <script src="analysis.js"></script>
+  <script src="scelta.js"></script>
+  <script src="tempo.js"></script>
+  <script src="evidenza.js"></script>
+  <script src="casa.js"></script>
+  <script src="mapbox-token.js"></script>
+  <script src="strade.js"></script>
+  <script src="app.js"></script>
+</html>

@@ -1,0 +1,22 @@
+{
+  "name": "analisi-immobiliare-torino",
+  "private": true,
+  "license": "MIT",
+  "homepage": "https://mercatoimmobilitaretorino.tongatron.org",
+  "author": "Giovanni Bindi (https://tongatron.org)",
+  "scripts": {
+    "start": "python3 -m http.server 8000 --bind 127.0.0.1",
+    "build": "node prepare-kepler.cjs",
+    "postinstall": "npm run build"
+  },
+  "dependencies": {
+    "@kepler.gl/components": "3.2.6",
+    "@kepler.gl/reducers": "3.2.6",
+    "kepler.gl": "3.2.6",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-redux": "8.1.3",
+    "redux": "4.2.1",
+    "styled-components": "6.1.8"
+  }
+}

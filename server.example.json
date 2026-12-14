@@ -1,0 +1,4 @@
+{
+  "host": "nome-ssh-del-server",
+  "dir": "/percorso/del/sito"
+}
