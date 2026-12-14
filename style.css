@@ -1402,6 +1402,52 @@ button.info:focus-visible {
   flex: 1;
   min-height: 0;
 }
+.growthModes {
+  display: flex;
+  align-self: flex-start;
+  width: max-content;
+  border: 1px solid var(--ink);
+  border-radius: 3px;
+  background: var(--card);
+  margin-bottom: 10px;
+}
+.growthModes button {
+  border-radius: 0;
+  padding: 7px 13px;
+}
+.growthModes button[aria-pressed="true"] {
+  color: #fff;
+  background: var(--ink);
+}
+#growthBar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+#growthBar[hidden] {
+  display: none;
+}
+#growthPlay {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  flex: none;
+}
+#growthRange {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  accent-color: var(--deep);
+}
+#growthYear {
+  font: 700 26px/1 var(--serif);
+}
+#growthPlot .bigYear {
+  font: 700 44px var(--serif);
+  fill: var(--muted);
+  opacity: 0.28;
+}
 #growthPlot {
   height: 100%;
 }

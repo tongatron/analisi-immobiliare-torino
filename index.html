@@ -365,6 +365,10 @@
           Torino. Il confronto termina al primo semestre 2026.
         </p>
         <div id="growthView">
+          <div class="growthModes" role="group" aria-label="Periodo del grafico">
+            <button id="growthRecent" aria-pressed="true">Ultimi anni</button
+            ><button id="growthLong" aria-pressed="false">Dal 2004</button>
+          </div>
           <div class="keys">
             <span><i class="listed"></i><span id="growthKey"></span></span
             ><span><i class="rest"></i>Altre zone</span
@@ -373,6 +377,15 @@
           <div class="plot">
             <div id="growthPlot"></div>
             <div id="growthTip" class="chartTip" hidden></div>
+          </div>
+          <div id="growthBar" hidden>
+            <button id="growthPlay" aria-label="Riproduci">▶</button>
+            <input
+              id="growthRange"
+              type="range"
+              step="1"
+              aria-label="Anno mostrato nel grafico"
+            /><b id="growthYear"></b>
           </div>
         </div>
         <div id="growthCard" aria-live="polite"></div>

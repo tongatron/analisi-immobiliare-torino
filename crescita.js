@@ -1,9 +1,16 @@
 // Confronto diretto fra zone OMI che hanno dati validi in entrambi i periodi.
-function growthData(year) {
-  const start = OMI.years.indexOf(year);
+// «at» è l'anno di arrivo, anche con decimali: fra due anni il passaggio è graduale.
+function growthData(year, at = OMI.years.at(-1)) {
+  const start = OMI.years.indexOf(year),
+    pos = at - OMI.years[0],
+    i = Math.floor(pos),
+    value = (list) =>
+      pos === i ? list[i] : list[i] + (list[i + 1] - list[i]) * (pos - i);
   return OMI.zones.flatMap((z) => {
-    const price = z.sale.at(-1),
-      rent = z.rent.at(-1),
+    // Restano solo le zone che esistono ancora nell'ultimo anno.
+    if (!(z.sale.at(-1) > 0 && z.rent.at(-1) > 0)) return [];
+    const price = value(z.sale),
+      rent = value(z.rent),
       before = z.sale[start],
       oldRent = z.rent[start];
     if (
@@ -26,7 +33,14 @@ function growthData(year) {
 
 // Scheda Crescita: grafico prezzi-affitti, zona scelta ed elenco filtrato.
 let growthPick = "C8",
-  growthDots = [];
+  growthDots = [],
+  growthLong = false,
+  growthTime = OMI.years.at(-1),
+  growthRun = 0,
+  growthScene = null;
+// Dove stava ogni nome al fotogramma precedente, per non farlo saltare.
+const growthSpots = new Map(),
+  growthSince = () => (growthLong ? OMI.years[0] : +$("growthFrom").value);
 const wideGrowth = matchMedia("(min-width: 821px)"),
   growthOpen = () => !$("growthPanel").hidden,
   bothUp = (a) => a.saleChange > 0 && a.rentChange > 0;
@@ -43,7 +57,7 @@ function placeGrowth() {
 }
 function growthLede() {
   if (!growthOpen() || !wideGrowth.matches) return false;
-  const year = +$("growthFrom").value,
+  const year = growthSince(),
     all = growthData(year);
   $("lede").textContent = "Dove cresce il valore delle case?";
   $("ledeText").textContent =
@@ -65,7 +79,7 @@ const euros = (v, d) =>
   });
 function renderGrowth() {
   if (filmOn()) stopFilm();
-  const year = +$("growthFrom").value,
+  const year = growthSince(),
     all = growthData(year),
     filter = $("growthFilter").value,
     sort = $("growthSort").value,
@@ -97,7 +111,20 @@ function renderGrowth() {
       rent: "Affitti in aumento",
       all: "Zone in elenco",
     }[filter] + (cap < Infinity ? ", fino a " + fmt(cap) + " €/m²" : "");
-  drawGrowth(all, new Set(list), picked);
+  growthScene = {
+    all,
+    codes: new Set(all.filter((a) => a.price <= cap).map((a) => a.z.c)),
+    keep,
+    // Nel filmato gli assi restano fermi su tutti gli anni, così si confrontano.
+    range: growthLong
+      ? OMI.years.flatMap((y) => growthData(year, y))
+      : all,
+  };
+  $("growthRecent").setAttribute("aria-pressed", String(!growthLong));
+  $("growthLong").setAttribute("aria-pressed", String(growthLong));
+  $("growthFrom").closest("label").hidden = growthLong;
+  $("growthBar").hidden = !growthLong;
+  drawFrame();
 
   const open = el("button", "Vedi andamento · " + abbr[picked.z.m] + " →"),
     pair = el("div", null, "growthPair");
@@ -169,13 +196,70 @@ function renderGrowth() {
     }),
   );
 }
+function drawFrame() {
+  const { all, codes, keep, range } = growthScene,
+    year = growthSince(),
+    shown = growthLong ? growthData(year, growthTime) : all;
+  if (growthLong) {
+    $("growthRange").value = growthTime;
+    $("growthYear").textContent = Math.round(growthTime);
+    $("growthRange").setAttribute(
+      "aria-valuetext",
+      String(Math.round(growthTime)),
+    );
+  }
+  drawGrowth(
+    shown,
+    new Set(shown.filter((a) => codes.has(a.z.c) && keep(a))),
+    shown.find((a) => a.z.c === growthPick),
+    range,
+  );
+}
+function pauseGrowth() {
+  cancelAnimationFrame(growthRun);
+  growthRun = 0;
+  $("growthPlay").textContent = "▶";
+  $("growthPlay").setAttribute("aria-label", "Riproduci");
+}
+function playGrowth() {
+  const first = OMI.years[0],
+    last = OMI.years.at(-1);
+  if (growthTime >= last) growthTime = first;
+  $("growthPlay").textContent = "❚❚";
+  $("growthPlay").setAttribute("aria-label", "Pausa");
+  let before = performance.now(),
+    wait = growthTime === first ? 700 : 0;
+  const step = (now) => {
+    if (!growthOpen() || !growthLong) return pauseGrowth();
+    const dt = Math.max(0, Math.min(80, now - before));
+    before = now;
+    if (wait > 0) wait -= dt;
+    else growthTime = Math.min(last, growthTime + dt / 620);
+    drawFrame();
+    if (growthTime >= last) pauseGrowth();
+    else growthRun = requestAnimationFrame(step);
+  };
+  cancelAnimationFrame(growthRun);
+  growthRun = requestAnimationFrame(step);
+}
+function setGrowthLong(long) {
+  if (long === growthLong) return;
+  pauseGrowth();
+  growthLong = long;
+  growthSpots.clear();
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  growthTime = long && !still ? OMI.years[0] : OMI.years.at(-1);
+  renderGrowth();
+  // Chi preferisce meno movimento vede l'ultimo anno e usa il cursore.
+  if (long && !still) playGrowth();
+}
 function pickGrowth(code) {
   growthPick = code;
   renderGrowth();
   $("growthCard").scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 
-function drawGrowth(all, listed, picked) {
+function drawGrowth(all, listed, picked, range = all) {
   const box = $("growthPlot"),
     W0 = box.clientWidth,
     H0 = box.clientHeight;
@@ -202,8 +286,8 @@ function drawGrowth(all, listed, picked) {
       const span = Math.max(0, ...values) - Math.min(0, ...values);
       return [2, 4, 5, 10, 20].find((n) => span / n <= 6) || 40;
     },
-    sales = all.map((a) => a.saleChange),
-    rents = all.map((a) => a.rentChange),
+    sales = range.map((a) => a.saleChange),
+    rents = range.map((a) => a.rentChange),
     sx = stepOf(sales),
     sy = stepOf(rents),
     [x0, x1] = bounds(sales, sx),
@@ -214,7 +298,8 @@ function drawGrowth(all, listed, picked) {
   svg.setAttribute("role", "img");
   svg.setAttribute(
     "aria-label",
-    "Variazione dei prezzi e degli affitti in " +
+    (growthLong ? "Anno " + Math.round(growthTime) + ". " : "") +
+      "Variazione dei prezzi e degli affitti in " +
       all.length +
       " zone OMI. Gli stessi valori sono nell’elenco.",
   );
@@ -227,11 +312,13 @@ function drawGrowth(all, listed, picked) {
   });
   for (let v = x0; v <= x1; v += sx) {
     add("path", { class: v ? "grid" : "zero", d: `M${X(v)} ${T}V${B}` });
-    add(
-      "text",
-      { x: X(v), y: B + 18, "text-anchor": v === x1 ? "end" : "middle" },
-      signed(v),
-    );
+    // Sul telefono, con molte tacche, si scrive una cifra sì e una no.
+    if (!narrow || (x1 - x0) / sx <= 6 || Math.round(v / sx) % 2 === 0)
+      add(
+        "text",
+        { x: X(v), y: B + 18, "text-anchor": v === x1 ? "end" : "middle" },
+        signed(v),
+      );
   }
   for (let v = y0; v <= y1; v += sy) {
     add("path", { class: v ? "grid" : "zero", d: `M${L} ${Y(v)}H${R}` });
@@ -243,6 +330,13 @@ function drawGrowth(all, listed, picked) {
     { class: "axis", x: R, y: H0 - 6, "text-anchor": "end" },
     "Variazione dei prezzi →",
   );
+
+  if (growthLong)
+    add(
+      "text",
+      { class: "bigYear", x: L + 12, y: T + 44 },
+      Math.round(growthTime),
+    );
 
   growthDots = all.map((a) => ({
     a,
@@ -315,18 +409,20 @@ function drawGrowth(all, listed, picked) {
     order = [...growthDots].sort(
       (a, b) =>
         (b.a === picked) - (a.a === picked) ||
-        level(b) - level(a) ||
-        far(b) - far(a),
+        (growthLong ? 0 : level(b) - level(a) || far(b) - far(a)),
     );
   pen.font = "600 " + (narrow ? 11 : 12) + "px system-ui";
   const named = new Set();
-  for (const reach of narrow ? [0] : [0, 14, 28, 44]) {
+  // Prima chi può restare dov'era, poi tutti gli altri.
+  for (const reach of [null, ...(narrow ? [0] : [0, 14, 28, 44])]) {
     for (const d of order) {
-      if (named.has(d)) continue;
-      const w = pen.measureText(d.a.z.n).width,
-        gap = (d.a === picked ? 18 : radius + 4) + reach,
-        up = (radius + 3 + reach) * 0.8,
-        spot = [
+      const kept = growthLong ? growthSpots.get(d.a.z.c) : null;
+      if (named.has(d) || (reach === null && !kept)) continue;
+      const far_ = reach ?? kept.reach,
+        w = pen.measureText(d.a.z.n).width,
+        gap = (d.a === picked ? 18 : radius + 4) + far_,
+        up = (radius + 3 + far_) * 0.8,
+        spots = [
           [gap, -6],
           [-gap - w, -6],
           [-w / 2, -gap - 12],
@@ -337,10 +433,13 @@ function drawGrowth(all, listed, picked) {
           [-up - w, up],
         ]
           .map(([ox, oy]) => ({ x: d.x + ox, y: d.y + oy, w, h: 12 }))
-          .map((b) => ({ b, t: reach ? thread(d, b) : null }))
-          .find(({ b, t }) => free(b, d) && (!reach || t));
+          .map((b, side) => ({ b, side })),
+        spot = (reach === null ? [spots[kept.side]] : spots)
+          .map((s) => ({ ...s, t: far_ ? thread(d, s.b) : null }))
+          .find(({ b, t }) => free(b, d) && (!far_ || t));
       if (!spot) continue;
-      const { b, t } = spot;
+      const { b, t, side } = spot;
+      growthSpots.set(d.a.z.c, { reach: far_, side });
       named.add(d);
       used.push(b);
       if (t) {
@@ -382,6 +481,16 @@ function initGrowth() {
       return best;
     };
   $("tabGrowth").onclick = () => showTab("growth");
+  $("growthRecent").onclick = () => setGrowthLong(false);
+  $("growthLong").onclick = () => setGrowthLong(true);
+  $("growthPlay").onclick = () => (growthRun ? pauseGrowth() : playGrowth());
+  $("growthRange").min = OMI.years[0];
+  $("growthRange").max = OMI.years.at(-1);
+  $("growthRange").oninput = () => {
+    pauseGrowth();
+    growthTime = +$("growthRange").value;
+    drawFrame();
+  };
   for (const id of ["growthFrom", "growthSort", "growthFilter", "growthMax"])
     $(id).oninput = renderGrowth;
   box.onclick = (e) => {
