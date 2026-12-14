@@ -42,16 +42,33 @@ const fmt = (x, n = 0) =>
       minimumFractionDigits: n,
       maximumFractionDigits: n,
     }),
-  num = (x, m = mode) => fmt(x, m ? 2 : 0) + (m === 2 ? "%" : " €"),
+  num = (x, m = mode) =>
+    Number.isFinite(x)
+      ? fmt(x, m ? 2 : 0) + (m === 2 ? "%" : " €")
+      : "senza dati",
   unit = () => ["€/m²", "€/m² al mese", "% annua"][mode],
-  // y = true: un anno prima (novembre 2025), ricavato dalla variazione annua.
+  // Vendita, affitto e resa della fonte scelta. y = true: un anno prima.
   values = (r, y = false) => {
-    let a = r.sale / (y ? 1 + r.saleYoY / 100 : 1),
+    let a, b;
+    if (dataSource === "omi") {
+      const u = r === DATA.city ? "city" : rows.indexOf(r),
+        // Senza zone OMI abbinate (Sassi) il valore manca: NaN, mostrato «senza dati».
+        at = (key) => series(u, key, "omi").at(y ? -2 : -1)?.v ?? NaN;
+      [a, b] = [at("sale"), at("rent")];
+    } else {
+      // Il valore di un anno prima si ricava dalla variazione pubblicata.
+      a = r.sale / (y ? 1 + r.saleYoY / 100 : 1);
       b = r.rent / (y ? 1 + r.rentYoY / 100 : 1);
+    }
     return [a, b, (1200 * b) / a];
   },
   val = (r) => values(r)[mode],
-  limits = () => [0, 1].flatMap((y) => rows.map((r) => values(r, y)[mode])),
+  // Solo il portale dà lo stesso prezzo ad Aurora e a Barriera e Rebaudengo.
+  shared = (r) => r.shared && dataSource === "immo",
+  limits = () =>
+    [0, 1]
+      .flatMap((y) => rows.map((r) => values(r, y)[mode]))
+      .filter(Number.isFinite),
   lo = () => Math.min(...limits()),
   hi = () => Math.max(...limits());
 function calc() {
@@ -59,7 +76,9 @@ function calc() {
     v = values(rows[sel]);
   $("amount").textContent =
     a >= 1 && a <= 2000
-      ? mode === 0
+      ? !Number.isFinite(v[mode])
+        ? "senza dati"
+        : mode === 0
         ? fmt(v[0] * a) + " €"
         : fmt(v[1] * a * (mode === 2 ? 12 : 1)) +
           (mode === 2 ? " €/anno" : " €/mese")
@@ -81,12 +100,15 @@ function renderLede() {
   if (growthLede()) return;
   const order = rows
       .map((r, i) => ({ v: val(r), i }))
-      .filter((p) => !region || region.has(p.i))
+      .filter((p) => Number.isFinite(p.v) && (!region || region.has(p.i)))
       .sort((a, b) => b.v - a.v),
     top = order[0],
     last = order.at(-1),
     name = (i) => abbr[i],
-    when = "novembre 2026",
+    when =
+      dataSource === "omi"
+        ? "Quotazioni OMI, primo semestre 2026."
+        : "Medie degli annunci, novembre 2026.",
     what = ["prezzo", "canone", "rendimento"][mode];
   if (filmOn()) {
     $("lede").textContent =
@@ -98,6 +120,11 @@ function renderLede() {
       dataSource === "immo"
         ? "Prezzi richiesti negli annunci di Immobiliare.it, mese per mese."
         : "Quotazioni OMI dell’Agenzia delle Entrate, anno per anno. Non sono i prezzi degli annunci.";
+    return;
+  }
+  if (!order.length) {
+    $("lede").textContent = "Nessun dato OMI per la scelta fatta";
+    $("ledeText").textContent = when;
     return;
   }
   if (region?.size === 1) {
@@ -114,9 +141,8 @@ function renderLede() {
       ["/m²", "/m² al mese", " lordo annuo"][mode] +
       ", contro " +
       num(city) +
-      " in città. Medie degli annunci, " +
-      when +
-      ".";
+      " in città. " +
+      when;
     return;
   }
   $("lede").textContent = region
@@ -139,9 +165,8 @@ function renderLede() {
     name(last.i) +
     ": " +
     num(last.v) +
-    ". Medie degli annunci, " +
-    when +
-    ".";
+    ". " +
+    when;
 }
 function update() {
   filterRows();
@@ -150,10 +175,11 @@ function update() {
     .map((y) => {
       const x = values(rows[sel], y)[mode];
       return (
-        "<div><span>Nov " +
+        "<div><span>" +
+        (dataSource === "omi" ? "" : "Nov ") +
         (y ? "2025" : "2026") +
         '</span><i style="width:' +
-        (100 * x) / hi() +
+        ((100 * x) / hi() || 0) +
         '%"></i><b>' +
         num(x) +
         "</b></div>"
@@ -164,20 +190,24 @@ function update() {
     v = values(r),
     d = (values(r, false)[mode] / values(r, true)[mode] - 1) * 100,
     city = val(DATA.city);
-  $("caption").textContent = "Novembre 2026 / " + labels[mode];
+  const omiNow = dataSource === "omi";
+  $("caption").textContent =
+    (omiNow ? "1° semestre 2026" : "Novembre 2026") + " / " + labels[mode];
   $("area").textContent = r.name;
   $("price").innerHTML =
     num(v[mode]) +
-    (mode === 2 ? "" : mode === 0 ? "/m²" : "/m² mese") +
-    '<em class="' +
-    (d < 0 ? "neg" : "") +
-    '">' +
-    (d >= 0 ? "+" : "") +
-    fmt(d, 1) +
-    "% annuo</em>";
+    (Number.isFinite(d)
+      ? (mode === 2 ? "" : mode === 0 ? "/m²" : "/m² mese") +
+        '<em class="' +
+        (d < 0 ? "neg" : "") +
+        '">' +
+        (d >= 0 ? "+" : "") +
+        fmt(d, 1) +
+        (omiNow ? "% sul 2025</em>" : "% annuo</em>")
+      : "");
   // Aurora e Barriera hanno lo stesso prezzo sul portale, ma valori OMI diversi.
-  $("splitNote").hidden = !r.shared;
-  if (r.shared) {
+  $("splitNote").hidden = !shared(r);
+  if (shared(r)) {
     const omi = (i) =>
       euro(series(i, omiKey(), "omi").at(-1).v).replace(" ", "\u00a0") + "/m²";
     $("splitText").textContent =
@@ -190,8 +220,9 @@ function update() {
           omi(17) +
           ".");
   }
-  $("reference").textContent =
-    "Torino " +
+  $("reference").textContent = !Number.isFinite(v[mode])
+    ? "Nessuna zona OMI abbinata a questa macrozona."
+    : "Torino " +
     num(city) +
     (mode === 2 ? "" : mode === 0 ? "/m²" : "/m² mese") +
     " · " +
@@ -214,18 +245,23 @@ function update() {
   rows
     .map((r, i) => ({ r, i }))
     .filter(({ r }) => visible.includes(r))
-    .sort((a, b) => (val(b.r) - val(a.r)) * (asc ? -1 : 1))
+    // Le zone senza dati restano in fondo in entrambi i versi.
+    .sort(
+      (a, b) =>
+        !Number.isFinite(val(a.r)) - !Number.isFinite(val(b.r)) ||
+        (val(b.r) - val(a.r)) * (asc ? -1 : 1),
+    )
     .forEach(({ r, i }) => {
       let b = document.createElement("button");
       b.className = i === sel ? "chosen" : "";
       b.innerHTML =
         "<span>" +
         r.name +
-        (r.shared ? " <small>prezzo comune</small>" : "") +
+        (shared(r) ? " <small>prezzo comune</small>" : "") +
         "</span><b>" +
         num(val(r)) +
         '</b><i style="width:' +
-        (100 * val(r)) / hi() +
+        ((100 * val(r)) / hi() || 0) +
         '%"></i>';
       b.onclick = () => choose(i);
       $("rank").append(b);
@@ -259,7 +295,7 @@ function update() {
     dataSource === "immo"
       ? "▶ Prezzi degli annunci dal 2018"
       : "▶ Valori OMI dal " + SRC.omi.first + " a oggi";
-  $("mapSource").hidden = $("omiInfo").hidden = mode === 2;
+  $("omiInfo").hidden = mode === 2;
   if (!$("trendPanel").hidden) renderTrend();
   renderFocus();
   transition();
@@ -270,7 +306,7 @@ function transition() {
   let start = performance.now(),
     from = heights.slice(),
     max = hi(),
-    to = rows.map((r) => val(r) / max);
+    to = rows.map((r) => val(r) / max || 0);
   function frame(t) {
     let p = 1 - Math.pow(1 - Math.min(1, (t - start) / 420), 3);
     heights = from.map((x, i) => x + p * (to[i] - x));
@@ -531,7 +567,9 @@ function draw() {
         h = filmOn() ? filmHeight(i) : heights[i] * scale * VOLUME,
         col = filmOn()
           ? filmColor(i)
-          : tint(((val(r) - low) / (high - low)) * 2);
+          : Number.isFinite(val(r))
+          ? tint(((val(r) - low) / (high - low)) * 2)
+          : [250, 250, 248];
       if (focused && i === sel) col = [236, 151, 48];
       return {
         x,
@@ -640,14 +678,16 @@ cv.onpointermove = (e) => {
     t.textContent = filmOn()
       ? filmTip(hover)
       : rows[hover].name +
-        (" · " +
-          fmt(val(rows[hover]), mode ? 2 : 0) +
-          " " +
-          unit() +
-          (rows[hover].shared ? " · prezzo comune" : "") +
-          " · Δ " +
-          fmt(annual(rows[hover]), 1) +
-          "%");
+        (Number.isFinite(val(rows[hover]))
+          ? " · " +
+            fmt(val(rows[hover]), mode ? 2 : 0) +
+            " " +
+            unit() +
+            (shared(rows[hover]) ? " · prezzo comune" : "") +
+            " · Δ " +
+            fmt(annual(rows[hover]), 1) +
+            "%"
+          : " · senza dati");
   }
   draw();
 };

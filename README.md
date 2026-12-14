@@ -21,6 +21,7 @@ Una mappa 3D interattiva di prezzi, affitti e loro variazioni.
 |---|---|
 | **Esplorare la mappa** | 18 zone in 3D: più una zona è alta e scura, più costa. Scegli vendita, affitto o resa lorda. |
 | **Tornare indietro nel tempo** | Un filmato mostra i prezzi degli annunci mese per mese dal 2018, oppure le quotazioni OMI dal 2004. |
+| **Seguire l’andamento** | Come sono cambiati prezzi e affitti in città e in ogni zona, con la classifica di chi è salito e chi è sceso. |
 | **Trovare chi cresce** | 17 zone del portale o 47 zone OMI a confronto, per variazione di prezzi e affitti. |
 | **Analizzare un appartamento** | Indirizzo, metri quadri, prezzo e anno di acquisto: ottieni una stima di quanto vale oggi. I dati restano nel tuo browser. |
 
@@ -30,11 +31,11 @@ Una mappa 3D interattiva di prezzi, affitti e loro variazioni.
 
 ### Dove crescono prezzi e affitti
 
-[<img src="docs/crescita.png" alt="Grafico che incrocia la variazione di prezzi e affitti in 47 zone" width="100%">](https://tongatron.org/analisi-immobiliare-torino/#crescita)
+[<img src="docs/crescita.png" alt="Grafico che incrocia la variazione di prezzi e affitti richiesti nelle 17 zone di Immobiliare.it" width="100%">](https://tongatron.org/analisi-immobiliare-torino/#crescita)
 
 ## Come leggere i numeri
 
-**Due misure diverse, mai mescolate.** La mappa usa i prezzi *richiesti negli annunci*. In filmato, andamento, crescita e analisi dell’appartamento scegli la fonte: annunci (dal 2018) o *quotazioni OMI* (dal 2004). I valori non coincidono e non vanno confrontati fra loro.
+**Due misure diverse, mai mescolate.** Scegli la fonte per tutto il sito: prezzi *richiesti negli annunci* (dal 2018) o *quotazioni OMI* (dal 2004). I valori non coincidono e non vanno confrontati fra loro.
 
 - **Gli annunci stanno sopra le quotazioni OMI**: nel primo semestre 2026, circa +5% per la vendita e quasi +60% per l’affitto.
 - **Il 2026 OMI** comprende solo il primo semestre.
@@ -88,6 +89,7 @@ JavaScript, Canvas e SVG, senza framework né passaggi di compilazione.
 
 - **Quotazioni OMI:** `python3 prepare-omi.py CARTELLA`, con un file `AAAA.json` per anno. Crea `storico.js`.
 - **Confini e civici:** metti in una cartella `zone_statistiche_geo.shp`, `zone_statistiche_geo.dbf` e i [civici 2020](https://risorse.comune.torino.it/opendata/geodata/civici_WGS84_EPSG4326_csv_202010.csv) come `civici.csv`, poi esegui `python3 prepare-geo.py CARTELLA`. Crea `zone.js` e `civici.js`.
+- **Annunci:** `dati.js` (ultimo mese) e `immobiliare.js` (serie mensili) sono copiati dalle pagine di mercato di Immobiliare.it, rilevate il 14 dicembre 2026. Non c’è uno script che li aggiorni.
 - **Inflazione:** le variazioni ISTAT sono in `casa.js` e vanno aggiornate a mano.
 
 </details>

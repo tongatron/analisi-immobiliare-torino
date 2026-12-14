@@ -5,7 +5,7 @@
     content="width=device-width, initial-scale=1"
   /><title>Prezzi delle case a Torino per zona · Analisi immobiliare</title
   ><link rel="stylesheet" href="style.css" />
-  <meta name="description" content="Quanto costa casa a Torino, zona per zona: mappa 3D di prezzi, affitti e variazioni dal 2004 a oggi." />
+  <meta name="description" content="Quanto costa casa a Torino, zona per zona: mappa 3D di prezzi e affitti, con gli annunci dal 2018 e le quotazioni OMI dal 2004." />
   <meta name="author" content="Giovanni Bindi" />
   <meta name="theme-color" content="#15191c" />
   <link rel="canonical" href="https://tongatron.org/analisi-immobiliare-torino/" />
@@ -13,17 +13,17 @@
   <meta property="og:locale" content="it_IT" />
   <meta property="og:site_name" content="Analisi immobiliare di Torino" />
   <meta property="og:title" content="Prezzi delle case a Torino per zona · Analisi immobiliare" />
-  <meta property="og:description" content="Quanto costa casa a Torino, zona per zona: mappa 3D di prezzi, affitti e variazioni dal 2004 a oggi." />
+  <meta property="og:description" content="Quanto costa casa a Torino, zona per zona: mappa 3D di prezzi e affitti, con gli annunci dal 2018 e le quotazioni OMI dal 2004." />
   <meta property="og:url" content="https://tongatron.org/analisi-immobiliare-torino/" />
-  <meta property="og:image" content="https://tongatron.org/analisi-immobiliare-torino/og.png" />
+  <meta property="og:image" content="https://tongatron.org/analisi-immobiliare-torino/og.png?v=2" />
   <meta property="og:image:type" content="image/png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="Quanto costa casa a Torino: mappa 3D delle zone, più alte e scure dove il prezzo è maggiore." />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Prezzi delle case a Torino per zona · Analisi immobiliare" />
-  <meta name="twitter:description" content="Quanto costa casa a Torino, zona per zona: mappa 3D di prezzi, affitti e variazioni dal 2004 a oggi." />
-  <meta name="twitter:image" content="https://tongatron.org/analisi-immobiliare-torino/og.png" />
+  <meta name="twitter:description" content="Quanto costa casa a Torino, zona per zona: mappa 3D di prezzi e affitti, con gli annunci dal 2018 e le quotazioni OMI dal 2004." />
+  <meta name="twitter:image" content="https://tongatron.org/analisi-immobiliare-torino/og.png?v=2" />
   <meta name="twitter:image:alt" content="Quanto costa casa a Torino: mappa 3D delle zone, più alte e scure dove il prezzo è maggiore." />
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
@@ -46,12 +46,12 @@
       "@id": "https://tongatron.org/analisi-immobiliare-torino/#app",
       "url": "https://tongatron.org/analisi-immobiliare-torino/",
       "name": "Analisi immobiliare di Torino",
-      "description": "Quanto costa casa a Torino, zona per zona: mappa 3D di prezzi, affitti e variazioni dal 2004 a oggi.",
+      "description": "Quanto costa casa a Torino, zona per zona: mappa 3D di prezzi e affitti, con gli annunci dal 2018 e le quotazioni OMI dal 2004.",
       "applicationCategory": "BusinessApplication",
       "operatingSystem": "Web",
       "inLanguage": "it-IT",
       "isAccessibleForFree": true,
-      "image": "https://tongatron.org/analisi-immobiliare-torino/og.png",
+      "image": "https://tongatron.org/analisi-immobiliare-torino/og.png?v=2",
       "about": {
         "@type": "City",
         "name": "Torino"
@@ -515,7 +515,8 @@
         </div>
       </div>
       <footer>
-        Prezzi richiesti · Immobiliare.it<br />Base geografica · Città di
+        <span data-only="immo">Prezzi richiesti · Immobiliare.it</span
+        ><span data-only="omi">Quotazioni · Agenzia delle Entrate, OMI</span><br />Base geografica · Città di
         Torino, 2020<br />Statistiche di
         visita anonime con Umami, senza cookie
       </footer>
@@ -545,9 +546,9 @@
     </p>
     <p>
       <strong>Zona evidenziata.</strong> Seleziona una zona sulla mappa per
-      colorarla di arancione. Il riquadro mostra la cifra degli annunci e, nel
-      grafico, l’andamento secondo la fonte scelta: gli annunci dal 2018 oppure
-      le quotazioni OMI dell’Agenzia delle Entrate dal 2004. Sono misure
+      colorarla di arancione. Il riquadro mostra la cifra e l’andamento della
+      fonte scelta: gli annunci dal 2018 oppure le quotazioni OMI
+      dell’Agenzia delle Entrate dal 2004. Sono misure
       diverse: i valori non coincidono.
     </p>
     <form method="dialog"><button>Chiudi</button></form>
@@ -629,12 +630,12 @@
     </p>
     <h3>Due fonti, mai mescolate</h3>
     <p>
-      Filmato, riquadro della zona, Andamento, Crescita e Analisi Appartamento
+      Mappa, classifica, filmato, Andamento, Crescita e Analisi Appartamento
       usano la fonte scelta. Immobiliare.it: serie mensili dei prezzi richiesti
       negli annunci, da agosto 2018 a novembre 2026, rilevate il 14 dicembre
       2026. OMI: quotazioni annuali dell’Agenzia delle Entrate, dal 2004. Sono
-      misure diverse, su zone con confini diversi: non ne facciamo una media. La
-      mappa ferma mostra sempre gli annunci.
+      misure diverse, su zone con confini diversi: non ne facciamo una media. Con
+      l’OMI la mappa mostra il primo semestre 2026 e la variazione sul 2025.
     </p>
     <h3>Come leggere la mappa</h3>
     <p>

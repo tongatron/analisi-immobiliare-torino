@@ -8,9 +8,12 @@ function filterRows() {
   const source = rows.filter((r, i) => !region || region.has(i));
   const min = $("low").value === "" ? -Infinity : +$("low").value;
   const max = $("high").value === "" ? Infinity : +$("high").value;
-  visible = source.filter(
-    (r) => displayValue(r) >= min && displayValue(r) <= max,
-  );
+  // Senza limiti restano visibili anche le zone senza dati.
+  const open = min === -Infinity && max === Infinity;
+  visible = source.filter((r) => {
+    const v = displayValue(r);
+    return Number.isNaN(v) ? open : v >= min && v <= max;
+  });
   if (visible.length && !visible.includes(rows[sel])) {
     sel = rows.indexOf(visible[0]);
     focused = false;
@@ -22,7 +25,10 @@ function filterRows() {
     ? "Macrozone · " + visible.length
     : "Nessuna zona trovata";
   $("rangeTitle").textContent = labels[mode] + " · " + unit();
-  const sorted = visible.map(val).sort((a, b) => a - b),
+  const sorted = visible
+      .map(val)
+      .filter(Number.isFinite)
+      .sort((a, b) => a - b),
     mid = Math.floor(sorted.length / 2);
   $("summary").textContent = sorted.length
     ? "Mediana delle zone visibili · " +

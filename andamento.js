@@ -92,6 +92,8 @@ function setSource(next) {
   if (playing) pauseFilm();
   switchGrowthSource(next);
   dataSource = next;
+  // I limiti scritti a mano valgono per i numeri di una sola fonte.
+  $("low").value = $("high").value = "";
   const years = src().years;
   sinceYear = Math.min(years.at(-2), Math.max(years[0], sinceYear));
   syncSource();

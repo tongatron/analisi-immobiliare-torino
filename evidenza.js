@@ -1,4 +1,4 @@
-// Zona evidenziata sulla mappa: la cifra degli annunci e il suo andamento OMI.
+// Zona evidenziata sulla mappa: cifra e andamento della fonte scelta.
 let focused = false;
 // Serie della misura scelta. La resa si ricava da affitti e prezzi dello stesso anno.
 function focusSeries(u) {
@@ -27,16 +27,21 @@ function renderFocus() {
     change = annual(r),
     per = ["/m²", "/m² al mese", ""][mode];
   $("focusName").textContent = abbr[sel];
-  $("focusValue").textContent = shown == null ? "Senza dati" : num(shown) + per;
+  $("focusValue").textContent = Number.isFinite(shown)
+    ? num(shown) + per
+    : "Senza dati";
   $("focusYear").textContent =
-    filmOn()
+    filmOn() || !Number.isFinite(change)
       ? ""
-      : (change < 0 ? "▼ " : "▲ ") + signed(change, 1) + " annuo";
+      : (change < 0 ? "▼ " : "▲ ") +
+        signed(change, 1) +
+        (dataSource === "omi" ? " sul 2025" : " annuo");
   $("focusYear").className = change < 0 ? "neg" : "";
   $("focusNote").textContent = filmOn()
     ? (dataSource === "omi" ? "Quotazione OMI, " : "Annunci, ") + s.label(film)
-    : "Annunci, novembre 2026" +
-      (r.shared ? " · prezzo comune" : "");
+    : dataSource === "omi"
+      ? "Quotazione OMI, 1° semestre 2026"
+      : "Annunci, novembre 2026" + (shared(r) ? " · prezzo comune" : "");
   // La scheda Andamento copre vendita e affitto, non la resa.
   $("focusMore").hidden = mode === 2 || data.length < 2;
   if (data.length < 2) {
