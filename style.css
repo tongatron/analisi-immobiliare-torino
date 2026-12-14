@@ -184,6 +184,21 @@ nav,
   color: #fff;
   background: var(--ink);
 }
+.top {
+  align-items: flex-start;
+}
+.periodBox {
+  position: relative;
+}
+/* La nota non occupa spazio: le due barre restano alla stessa altezza. */
+.periodBox small {
+  position: absolute;
+  top: calc(100% + 3px);
+  right: 0;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 12px;
+}
 .spatial {
   position: absolute;
   top: 54px;
@@ -210,7 +225,7 @@ nav,
 .tools {
   position: absolute;
   right: 28px;
-  top: 58px;
+  top: 68px;
   display: grid;
   background: var(--card);
   border: 1px solid var(--line);
@@ -1423,6 +1438,11 @@ button.info:focus-visible {
   paint-order: stroke;
   pointer-events: none;
 }
+#growthPlot .leader {
+  stroke: #9aa5a9;
+  stroke-width: 1;
+  fill: none;
+}
 #growthPlot .name.on {
   fill: var(--deep);
 }
@@ -1605,5 +1625,16 @@ footer a {
 @media (max-width: 399px) {
   .siteFooter .lead {
     display: none;
+  }
+}
+
+/* Quando i due gruppi vanno su due righe, la nota sta a sinistra e il resto scende. */
+@media (max-width: 605px) {
+  .periodBox small {
+    right: auto;
+    left: 0;
+  }
+  .spatial {
+    margin-top: 16px;
   }
 }

@@ -261,57 +261,108 @@ function drawGrowth(all, listed, picked) {
     });
   }
 
-  // Nomi: prima la zona scelta, poi quelle più lontane dal gruppo, se c'è posto.
+  // Nomi: quanti ne stanno senza coprire punti o altri nomi. Prima la zona scelta,
+  // poi quelle in elenco, dalle più lontane dal gruppo. Chi non ha posto accanto
+  // al proprio punto va un poco più in là, con un filo che lo collega.
   const pen = document.createElement("canvas").getContext("2d"),
     used = [],
+    lines = [],
+    radius = narrow ? 5 : 7,
     far = (d) =>
-      Math.hypot(d.a.saleChange / (x1 - x0), d.a.rentChange / (y1 - y0));
-  pen.font = "600 12px system-ui";
-  for (const d of [...growthDots].sort(
-    (a, b) => (b.a === picked) - (a.a === picked) || far(b) - far(a),
-  )) {
-    if (used.length >= (narrow ? 4 : 11)) break;
-    const w = pen.measureText(d.a.z.n).width,
-      off = d.a === picked ? 18 : 12,
-      spots = [
-        [d.x + off, d.y + 4],
-        [d.x - off - w, d.y + 4],
-        [d.x - w / 2, d.y - off],
-        [d.x - w / 2, d.y + off + 9],
-      ].filter(
-        ([x, y]) =>
-          x > L + 2 &&
-          x + w < R &&
-          y > T + 10 &&
-          y < B - 2 &&
-          !used.some(
-            (u) =>
-              x < u.x + u.w + 8 && x + w + 8 > u.x && Math.abs(y - u.y) < 17,
-          ),
+      Math.hypot(d.a.saleChange / (x1 - x0), d.a.rentChange / (y1 - y0)),
+    // Distanza di un punto da un rettangolo.
+    away = (px, py, b) =>
+      Math.hypot(
+        Math.max(b.x - px, 0, px - b.x - b.w),
+        Math.max(b.y - py, 0, py - b.y - b.h),
       ),
-      clear = spots.find(
-        ([x, y]) =>
-          !growthDots.some(
+    free = (b, own) =>
+      b.x > L + 2 &&
+      b.x + b.w < R &&
+      b.y > T &&
+      b.y + b.h < B - 2 &&
+      !used.some(
+        (u) =>
+          b.x < u.x + u.w + 4 &&
+          b.x + b.w + 4 > u.x &&
+          b.y < u.y + u.h + 1 &&
+          b.y + b.h + 1 > u.y,
+      ) &&
+      !growthDots.some((o) => o !== own && away(o.x, o.y, b) < radius + 3) &&
+      !lines.some(([px, py]) => away(px, py, b) < 2),
+    // Punti lungo il filo fra il punto e il nome; null se attraversa qualcosa.
+    thread = (d, b) => {
+      const ex = Math.max(b.x, Math.min(d.x, b.x + b.w)),
+        ey = Math.max(b.y, Math.min(d.y, b.y + b.h)),
+        out = [];
+      for (let k = 1; k < 10; k++) {
+        const px = d.x + ((ex - d.x) * k) / 10,
+          py = d.y + ((ey - d.y) * k) / 10;
+        if (
+          used.some((u) => away(px, py, u) < 1) ||
+          growthDots.some(
             (o) =>
               o !== d &&
-              o.x > x - 9 &&
-              o.x < x + w + 9 &&
-              Math.abs(o.y - y + 4) < 13,
-          ),
-      ),
-      spot = clear || (d.a === picked && spots[0]);
-    if (!spot) continue;
-    used.push({ x: spot[0], y: spot[1], w });
-    add(
-      "text",
-      {
-        class: d.a === picked ? "name on" : "name",
-        x: spot[0],
-        y: spot[1],
-      },
-      d.a.z.n,
+              Math.hypot(o.x - d.x, o.y - d.y) > radius &&
+              Math.hypot(o.x - px, o.y - py) < radius,
+          )
+        )
+          return null;
+        out.push([px, py]);
+      }
+      return { ex, ey, out };
+    },
+    order = [...growthDots].sort(
+      (a, b) =>
+        (b.a === picked) - (a.a === picked) ||
+        level(b) - level(a) ||
+        far(b) - far(a),
     );
+  pen.font = "600 " + (narrow ? 11 : 12) + "px system-ui";
+  const named = new Set();
+  for (const reach of narrow ? [0] : [0, 14, 28, 44]) {
+    for (const d of order) {
+      if (named.has(d)) continue;
+      const w = pen.measureText(d.a.z.n).width,
+        gap = (d.a === picked ? 18 : radius + 4) + reach,
+        up = (radius + 3 + reach) * 0.8,
+        spot = [
+          [gap, -6],
+          [-gap - w, -6],
+          [-w / 2, -gap - 12],
+          [-w / 2, gap],
+          [up, -up - 12],
+          [-up - w, -up - 12],
+          [up, up],
+          [-up - w, up],
+        ]
+          .map(([ox, oy]) => ({ x: d.x + ox, y: d.y + oy, w, h: 12 }))
+          .map((b) => ({ b, t: reach ? thread(d, b) : null }))
+          .find(({ b, t }) => free(b, d) && (!reach || t));
+      if (!spot) continue;
+      const { b, t } = spot;
+      named.add(d);
+      used.push(b);
+      if (t) {
+        lines.push(...t.out);
+        add("path", { class: "leader", d: `M${d.x} ${d.y}L${t.ex} ${t.ey}` });
+      }
+      const label = add(
+        "text",
+        {
+          class: d.a === picked ? "name on" : "name",
+          x: b.x,
+          y: b.y + 10,
+        },
+        d.a.z.n,
+      );
+      if (narrow) label.style.fontSize = "11px";
+    }
   }
+  // I fili stanno sotto i punti.
+  const firstDot = svg.querySelector("circle");
+  for (const line of svg.querySelectorAll(".leader"))
+    svg.insertBefore(line, firstDot);
   $("growthTip").hidden = true;
   box.replaceChildren(svg);
 }
