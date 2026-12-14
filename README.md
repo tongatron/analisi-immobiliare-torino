@@ -36,7 +36,7 @@ Una mappa 3D interattiva di prezzi, affitti e loro variazioni.
 
 **Due misure diverse, mai mescolate.** La mappa usa i prezzi *richiesti negli annunci*. In filmato, andamento, crescita e analisi dell’appartamento scegli la fonte: annunci (dal 2018) o *quotazioni OMI* (dal 2004). I valori non coincidono e non vanno confrontati fra loro.
 
-- **Novembre 2025** è una stima, ricavata dalle variazioni annue pubblicate.
+- **Gli annunci stanno sopra le quotazioni OMI**: nel primo semestre 2026, circa +5% per la vendita e quasi +60% per l’affitto.
 - **Il 2026 OMI** comprende solo il primo semestre.
 - **Aurora** è separata da Barriera di Milano e Rebaudengo, ma il prezzo degli annunci è lo stesso: il portale pubblica un solo valore per le tre zone.
 - **Nel 2024** le zone OMI sono cambiate: le serie sono raccordate con la variazione media delle zone presenti in anni consecutivi.

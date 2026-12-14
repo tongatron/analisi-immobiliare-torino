@@ -29,14 +29,13 @@ function renderFocus() {
   $("focusName").textContent = abbr[sel];
   $("focusValue").textContent = shown == null ? "Senza dati" : num(shown) + per;
   $("focusYear").textContent =
-    old || filmOn()
+    filmOn()
       ? ""
       : (change < 0 ? "▼ " : "▲ ") + signed(change, 1) + " annuo";
   $("focusYear").className = change < 0 ? "neg" : "";
   $("focusNote").textContent = filmOn()
     ? (dataSource === "omi" ? "Quotazione OMI, " : "Annunci, ") + s.label(film)
-    : "Annunci, novembre " +
-      (old ? "2025*" : "2026") +
+    : "Annunci, novembre 2026" +
       (r.shared ? " · prezzo comune" : "");
   // La scheda Andamento copre vendita e affitto, non la resa.
   $("focusMore").hidden = mode === 2 || data.length < 2;

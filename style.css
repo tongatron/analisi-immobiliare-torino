@@ -187,18 +187,6 @@ nav,
 .top {
   align-items: flex-start;
 }
-.periodBox {
-  position: relative;
-}
-/* La nota non occupa spazio: le due barre restano alla stessa altezza. */
-.periodBox small {
-  position: absolute;
-  top: calc(100% + 3px);
-  right: 0;
-  white-space: nowrap;
-  color: var(--muted);
-  font-size: 12px;
-}
 .spatial {
   position: absolute;
   top: 54px;
@@ -1695,13 +1683,3 @@ footer a {
   }
 }
 
-/* Quando i due gruppi vanno su due righe, la nota sta a sinistra e il resto scende. */
-@media (max-width: 605px) {
-  .periodBox small {
-    right: auto;
-    left: 0;
-  }
-  .spatial {
-    margin-top: 16px;
-  }
-}

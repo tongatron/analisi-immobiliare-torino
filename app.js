@@ -25,7 +25,6 @@ const $ = (id) => document.getElementById(id),
     "Barriera e Rebaudengo",
   ];
 let mode = 0,
-  old = false,
   sel = 7,
   asc = false,
   angle = 0,
@@ -45,7 +44,8 @@ const fmt = (x, n = 0) =>
     }),
   num = (x, m = mode) => fmt(x, m ? 2 : 0) + (m === 2 ? "%" : " €"),
   unit = () => ["€/m²", "€/m² al mese", "% annua"][mode],
-  values = (r, y = old) => {
+  // y = true: un anno prima (novembre 2025), ricavato dalla variazione annua.
+  values = (r, y = false) => {
     let a = r.sale / (y ? 1 + r.saleYoY / 100 : 1),
       b = r.rent / (y ? 1 + r.rentYoY / 100 : 1);
     return [a, b, (1200 * b) / a];
@@ -86,7 +86,7 @@ function renderLede() {
     top = order[0],
     last = order.at(-1),
     name = (i) => abbr[i],
-    when = old ? "novembre 2025" : "novembre 2026",
+    when = "novembre 2026",
     what = ["prezzo", "canone", "rendimento"][mode];
   if (filmOn()) {
     $("lede").textContent =
@@ -151,7 +151,7 @@ function update() {
       const x = values(rows[sel], y)[mode];
       return (
         "<div><span>Nov " +
-        (y ? "2025*" : "2026") +
+        (y ? "2025" : "2026") +
         '</span><i style="width:' +
         (100 * x) / hi() +
         '%"></i><b>' +
@@ -164,20 +164,17 @@ function update() {
     v = values(r),
     d = (values(r, false)[mode] / values(r, true)[mode] - 1) * 100,
     city = val(DATA.city);
-  $("caption").textContent =
-    "Novembre " + (old ? "2025*" : "2026") + " / " + labels[mode];
+  $("caption").textContent = "Novembre 2026 / " + labels[mode];
   $("area").textContent = r.name;
   $("price").innerHTML =
     num(v[mode]) +
     (mode === 2 ? "" : mode === 0 ? "/m²" : "/m² mese") +
-    (old
-      ? ""
-      : '<em class="' +
-        (d < 0 ? "neg" : "") +
-        '">' +
-        (d >= 0 ? "+" : "") +
-        fmt(d, 1) +
-        "% annuo</em>");
+    '<em class="' +
+    (d < 0 ? "neg" : "") +
+    '">' +
+    (d >= 0 ? "+" : "") +
+    fmt(d, 1) +
+    "% annuo</em>";
   // Aurora e Barriera hanno lo stesso prezzo sul portale, ma valori OMI diversi.
   $("splitNote").hidden = !r.shared;
   if (r.shared) {
@@ -237,8 +234,6 @@ function update() {
   [...$("modes").children].forEach((b, i) =>
     b.classList.toggle("active", mode === i),
   );
-  $("prev").classList.toggle("active", old && !filmOn());
-  $("now").classList.toggle("active", !old && !filmOn());
   $("legend").innerHTML =
     "<b>" +
     labels[mode] +
@@ -727,16 +722,6 @@ $("reset").onclick = () => {
       update();
     }),
 );
-$("now").onclick = () => {
-  old = false;
-  stopFilm();
-  update();
-};
-$("prev").onclick = () => {
-  old = true;
-  stopFilm();
-  update();
-};
 $("sort").onclick = () => {
   asc = !asc;
   update();
@@ -749,7 +734,6 @@ initFilm();
 initFocus();
 angle = 1.05;
 $("modeInfo").onclick = () => $("modeSource").showModal();
-$("priceInfo").onclick = () => $("priceSource").showModal();
 $("omiInfo").onclick = () =>
   $(dataSource === "omi" ? "omiSource" : "priceSource").showModal();
 img.onload = draw;

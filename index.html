@@ -115,26 +115,6 @@
               <span>i</span>
             </button>
           </div>
-          <div class="periodBox">
-            <div
-              class="period"
-              role="group"
-              aria-label="Periodo dei prezzi degli annunci"
-            >
-              <button id="prev">Nov 2025*</button
-              ><button id="now">Nov 2026</button>
-              <button
-                class="info"
-                id="priceInfo"
-                aria-label="Fonti dei prezzi di novembre 2025 e 2026"
-                aria-haspopup="dialog"
-                aria-controls="priceSource"
-              >
-                <span>i</span>
-              </button>
-            </div>
-            <small>prezzi di immobiliare.it</small>
-          </div>
         </div>
         <div class="spatial">
           <button id="unbrush" hidden>Mostra tutta Torino</button>
@@ -536,7 +516,7 @@
       </div>
       <footer>
         Prezzi richiesti · Immobiliare.it<br />Base geografica · Città di
-        Torino, 2020<br />* Novembre 2025 ricostruito dalle variazioni annue.<br />Statistiche di
+        Torino, 2020<br />Statistiche di
         visita anonime con Umami, senza cookie
       </footer>
     </aside>
@@ -575,30 +555,27 @@
   <dialog class="sourceNote" id="priceSource" aria-labelledby="priceHeading">
     <h2 id="priceHeading">Prezzi degli annunci</h2>
     <p>
-      <strong>Novembre 2026.</strong> Le medie di vendita e affitto provengono
-      da
+      Medie di vendita e affitto richieste negli annunci, da
       <a
         href="https://www.immobiliare.it/mercato-immobiliare/piemonte/torino/"
         target="_blank"
         rel="noopener"
         >Immobiliare.it, mercato di Torino</a
-      >. Sono gli importi richiesti negli annunci. Il prezzo concordato alla
-      firma può essere diverso.
+      >: serie mensili da agosto 2018 a novembre 2026, rilevate il 14 dicembre
+      2026. La mappa mostra novembre 2026; il confronto annuo parte da novembre
+      2025. Il prezzo concordato alla firma può essere diverso.
     </p>
     <p>
-      <strong>Novembre 2025*.</strong> L’asterisco indica una stima. Per ogni
-      zona dividiamo il valore del 2026 per uno più la variazione annua espressa
-      in decimali. L’arrotondamento delle percentuali può incidere sul
-      risultato.
+      Il portale raggruppa Aurora, Barriera di Milano e Rebaudengo: le due zone
+      della mappa hanno la stessa media.
     </p>
     <p>
-      Il portale raggruppa Aurora, Barriera di Milano e Rebaudengo. La mappa
-      distingue Aurora ma applica la stessa media alle due aree.
-    </p>
-    <p>
-      <strong>Dal 2018.</strong> Filmato, Andamento, Crescita e Analisi
-      Appartamento possono usare le serie mensili pubblicate dal portale, da
-      agosto 2018 a novembre 2026, rilevate il 14 dicembre 2026.
+      <strong>Perché non coincidono con l’OMI.</strong> Nel primo semestre 2026
+      gli annunci a Torino stanno circa il 5% sopra le quotazioni OMI per la
+      vendita e quasi il 60% sopra per l’affitto, con forti differenze fra zone.
+      Gli annunci sono richieste, con case di ogni stato e tipo; l’OMI stima il
+      punto medio di un intervallo per abitazioni civili in stato normale, su
+      zone diverse.
     </p>
     <form method="dialog"><button>Chiudi</button></form>
   </dialog>
@@ -645,10 +622,10 @@
       cittadino è quello pubblicato dal portale.
     </p>
     <p>
-      Per novembre 2025 dividiamo ciascun valore 2026 per uno più la variazione
-      annua in forma decimale. Le percentuali pubblicate sono arrotondate. Il
-      confronto riguarda due mesi omologhi. I dati sono statici e la fonte
-      online può aggiornarsi.
+      Il valore di novembre 2025 nella mappa e nelle schede si ricava da quello
+      del 2026 e dalla variazione annua pubblicata. Coincide, a meno degli
+      arrotondamenti, con la serie mensile del portale. I dati sono statici e la
+      fonte online può aggiornarsi.
     </p>
     <h3>Due fonti, mai mescolate</h3>
     <p>
@@ -656,8 +633,8 @@
       usano la fonte scelta. Immobiliare.it: serie mensili dei prezzi richiesti
       negli annunci, da agosto 2018 a novembre 2026, rilevate il 14 dicembre
       2026. OMI: quotazioni annuali dell’Agenzia delle Entrate, dal 2004. Sono
-      misure diverse, su zone con confini diversi: non ne facciamo una media. I
-      pulsanti dei periodi sopra la mappa mostrano sempre gli annunci.
+      misure diverse, su zone con confini diversi: non ne facciamo una media. La
+      mappa ferma mostra sempre gli annunci.
     </p>
     <h3>Come leggere la mappa</h3>
     <p>
