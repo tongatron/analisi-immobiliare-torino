@@ -7,7 +7,7 @@ HOST=$(node -p 'require("./server.json").host')
 DEST=$(node -p 'require("./server.json").dir')
 TEMP=$(mktemp -d)
 trap 'rm -rf "$TEMP"' EXIT
-cp index.html style.css strade.png og.png dati.js zone.js storico.js civici.js \
+cp index.html style.css strade.png og.png favicon.svg apple-touch-icon.png robots.txt sitemap.xml dati.js zone.js storico.js civici.js \
   annunci.js strade.js andamento.js crescita.js analysis.js scelta.js tempo.js evidenza.js casa.js app.js "$TEMP"
 # Esponi solo il token pubblico Mapbox. Non copiare altri contenuti del file.
 node -e 'const fs=require("node:fs"),key=fs.readFileSync("mapbox-token.js","utf8").match(/"pk\.[A-Za-z0-9._-]+"/)?.[0];if(!key)throw Error("Token pubblico assente");console.log("const mapboxToken = "+key+";")' > "$TEMP/mapbox-token.js"

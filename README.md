@@ -33,11 +33,27 @@ Una mappa 3D interattiva di prezzi, affitti e loro variazioni.
 
 [<img src="docs/crescita.png" alt="Grafico che incrocia la variazione di prezzi e affitti in 47 zone" width="100%">](https://mercatoimmobilitaretorino.tongatron.org/#crescita)
 
-<details>
-<summary><b>Com’è sul telefono</b></summary>
-<br>
-<img src="docs/telefono.png" alt="Il sito su uno schermo da telefono" width="300">
-</details>
+## Come leggere i numeri
+
+**Due misure diverse.** La mappa usa i prezzi *richiesti negli annunci*. Filmato, andamento, crescita e analisi dell’appartamento usano le *quotazioni OMI*. I valori non coincidono e non vanno confrontati fra loro.
+
+- **Novembre 2025** è una stima, ricavata dalle variazioni annue pubblicate.
+- **Il 2026 OMI** comprende solo il primo semestre.
+- **Aurora** è separata da Barriera di Milano e Rebaudengo, ma il prezzo degli annunci è lo stesso: il portale pubblica un solo valore per le tre zone.
+- **Nel 2024** le zone OMI sono cambiate: le serie sono raccordate con la variazione media delle zone presenti in anni consecutivi.
+- **I confini** delle 18 zone sono un abbinamento nostro, approssimato.
+
+È un confronto statistico, non una perizia né un consiglio finanziario.
+
+## Fonti dei dati
+
+| Dati | Fonte |
+|---|---|
+| Prezzi e affitti richiesti, novembre 2026 | [Immobiliare.it](https://www.immobiliare.it/mercato-immobiliare/piemonte/torino/) |
+| Quotazioni 2004–2026 | Agenzia delle Entrate – OMI, tramite [3eurotools.it](https://3eurotools.it/api-quotazioni-immobiliari) |
+| Zone statistiche | [Città di Torino](http://geoportale.comune.torino.it/geodati/zip/zone_statistiche_geo.zip), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.it) |
+| Numeri civici 2020 | [Città di Torino](https://www.dati.gov.it/node/view-dataset/dataset?id=30ca3c4a-1979-4fe0-97f3-d05d16bc6d26), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.it) |
+| Inflazione | [ISTAT](https://www.istat.it), indice FOI senza tabacchi |
 
 ## Provalo sul tuo computer
 
@@ -98,28 +114,6 @@ Copia `server.example.json` in `server.json` e indica l’host SSH e la cartella
 ## Statistiche di visita
 
 Il sito pubblico conta le visite con un [Umami](https://umami.is) ospitato in proprio, senza cookie. Lo script agisce solo sul dominio del sito: in locale o in una tua copia non invia nulla. Per usare le tue statistiche cambia i dati dello script in `index.html`. I dati dell’Analisi Appartamento non vengono inviati.
-
-## Come leggere i numeri
-
-**Due misure diverse.** La mappa usa i prezzi *richiesti negli annunci*. Filmato, andamento, crescita e analisi dell’appartamento usano le *quotazioni OMI*. I valori non coincidono e non vanno confrontati fra loro.
-
-- **Novembre 2025** è una stima, ricavata dalle variazioni annue pubblicate.
-- **Il 2026 OMI** comprende solo il primo semestre.
-- **Aurora** è separata da Barriera di Milano e Rebaudengo, ma il prezzo degli annunci è lo stesso: il portale pubblica un solo valore per le tre zone.
-- **Nel 2024** le zone OMI sono cambiate: le serie sono raccordate con la variazione media delle zone presenti in anni consecutivi.
-- **I confini** delle 18 zone sono un abbinamento nostro, approssimato.
-
-È un confronto statistico, non una perizia né un consiglio finanziario.
-
-## Fonti dei dati
-
-| Dati | Fonte |
-|---|---|
-| Prezzi e affitti richiesti, novembre 2026 | [Immobiliare.it](https://www.immobiliare.it/mercato-immobiliare/piemonte/torino/) |
-| Quotazioni 2004–2026 | Agenzia delle Entrate – OMI, tramite [3eurotools.it](https://3eurotools.it/api-quotazioni-immobiliari) |
-| Zone statistiche | [Città di Torino](http://geoportale.comune.torino.it/geodati/zip/zone_statistiche_geo.zip), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.it) |
-| Numeri civici 2020 | [Città di Torino](https://www.dati.gov.it/node/view-dataset/dataset?id=30ca3c4a-1979-4fe0-97f3-d05d16bc6d26), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.it) |
-| Inflazione | [ISTAT](https://www.istat.it), indice FOI senza tabacchi |
 
 ## Licenza
 

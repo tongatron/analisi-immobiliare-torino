@@ -122,9 +122,8 @@ function renderLede() {
       " cambia fino a " +
       fmt(top.v / last.v, 1) +
       " volte"
-    : "Mappa interattiva di zone, " +
-      ["prezzi", "affitti", "rendimenti"][mode] +
-      " e loro variazioni";
+    : ["Prezzi delle case", "Affitti", "Rendimenti degli affitti"][mode] +
+      " a Torino, zona per zona";
   $("ledeText").textContent =
     "Massimo in " +
     name(top.i) +
