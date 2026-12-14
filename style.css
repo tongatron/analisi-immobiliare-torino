@@ -91,10 +91,6 @@ header {
   font: 700 27px/1 var(--serif);
   letter-spacing: -0.5px;
 }
-.sub {
-  color: var(--muted);
-  font-size: 14px;
-}
 #sources {
   margin-left: auto;
 }
@@ -109,7 +105,7 @@ header {
 main {
   display: grid;
   grid-template-columns: 1fr clamp(380px, 32vw, 500px);
-  height: calc(100dvh - 64px);
+  height: calc(100dvh - 96px);
 }
 
 /* Mappa */
@@ -1092,8 +1088,7 @@ dialog h3 {
   }
 }
 @media (max-width: 1050px) {
-  .bottom small,
-  .sub {
+  .bottom small {
     display: none;
   }
   .top button {
@@ -1729,8 +1724,24 @@ button.info:focus-visible {
   }
 }
 
-.sub a,
 footer a {
   color: var(--deep);
   text-underline-offset: 2px;
+}
+
+/* Crediti: una sola riga, anche sul telefono. */
+.siteFooter {
+  height: 32px;
+  padding: 0 12px;
+  background: var(--card);
+  border-top: 1px solid var(--ink);
+  font-size: clamp(9px, 2.6vw, 13px);
+  line-height: 31px;
+  text-align: center;
+  white-space: nowrap;
+}
+@media (max-width: 399px) {
+  .siteFooter .lead {
+    display: none;
+  }
 }
