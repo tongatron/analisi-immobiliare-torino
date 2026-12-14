@@ -38,9 +38,11 @@ let growthPick = "C8",
   growthTime = OMI.years.at(-1),
   growthRun = 0,
   growthScene = null;
+// Primo anno della vista animata.
+const GROWTH_FIRST = 2018;
 // Dove stava ogni nome al fotogramma precedente, per non farlo saltare.
 const growthSpots = new Map(),
-  growthSince = () => (growthLong ? OMI.years[0] : +$("growthFrom").value);
+  growthSince = () => (growthLong ? GROWTH_FIRST : +$("growthFrom").value);
 const wideGrowth = matchMedia("(min-width: 821px)"),
   growthOpen = () => !$("growthPanel").hidden,
   bothUp = (a) => a.saleChange > 0 && a.rentChange > 0;
@@ -117,7 +119,9 @@ function renderGrowth() {
     keep,
     // Nel filmato gli assi restano fermi su tutti gli anni, così si confrontano.
     range: growthLong
-      ? OMI.years.flatMap((y) => growthData(year, y))
+      ? OMI.years
+          .filter((y) => y >= year)
+          .flatMap((y) => growthData(year, y))
       : all,
   };
   $("growthRecent").setAttribute("aria-pressed", String(!growthLong));
@@ -222,7 +226,7 @@ function pauseGrowth() {
   $("growthPlay").setAttribute("aria-label", "Riproduci");
 }
 function playGrowth() {
-  const first = OMI.years[0],
+  const first = GROWTH_FIRST,
     last = OMI.years.at(-1);
   if (growthTime >= last) growthTime = first;
   $("growthPlay").textContent = "❚❚";
@@ -234,7 +238,7 @@ function playGrowth() {
     const dt = Math.max(0, Math.min(80, now - before));
     before = now;
     if (wait > 0) wait -= dt;
-    else growthTime = Math.min(last, growthTime + dt / 620);
+    else growthTime = Math.min(last, growthTime + dt / 1200);
     drawFrame();
     if (growthTime >= last) pauseGrowth();
     else growthRun = requestAnimationFrame(step);
@@ -248,7 +252,7 @@ function setGrowthLong(long) {
   growthLong = long;
   growthSpots.clear();
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  growthTime = long && !still ? OMI.years[0] : OMI.years.at(-1);
+  growthTime = long && !still ? GROWTH_FIRST : OMI.years.at(-1);
   renderGrowth();
   // Chi preferisce meno movimento vede l'ultimo anno e usa il cursore.
   if (long && !still) playGrowth();
@@ -484,7 +488,8 @@ function initGrowth() {
   $("growthRecent").onclick = () => setGrowthLong(false);
   $("growthLong").onclick = () => setGrowthLong(true);
   $("growthPlay").onclick = () => (growthRun ? pauseGrowth() : playGrowth());
-  $("growthRange").min = OMI.years[0];
+  $("growthRange").min = GROWTH_FIRST;
+  $("growthLong").textContent = "Dal " + GROWTH_FIRST;
   $("growthRange").max = OMI.years.at(-1);
   $("growthRange").oninput = () => {
     pauseGrowth();
