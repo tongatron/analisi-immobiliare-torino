@@ -300,9 +300,9 @@ const outlineOf = (zones) => {
 const areas = rows.map((_, m) => outlineOf(ZONE.filter((z) => z.m === m)));
 let unproject = () => [0, 0];
 const ramp = [
-  [211, 228, 223],
-  [91, 159, 154],
-  [11, 64, 73],
+  [207, 227, 250],
+  [75, 145, 215],
+  [12, 50, 110],
 ];
 /* Volumi: ogni macrozona è estrusa fino al suo valore. Un bordo in comune mostra
    solo la parete fra le due altezze; gli altri partono da terra. */
@@ -327,6 +327,8 @@ const walls = (() => {
   return [...map.values()].filter((w) => w.m.length < 2 || w.m[0] !== w.m[1]);
 })();
 const VOLUME = 1.3;
+// Nel filmato i volumi sono più alti, sempre da zero: gli scarti si leggono meglio.
+const FILM_VOLUME = 3.2;
 // Centro e raggio della città: la vista 3D ruota attorno a questo punto.
 const hub = (() => {
   const xs = walls.flatMap(({ p }) => [p[0], p[2]]),
@@ -476,7 +478,9 @@ function draw() {
     small = W < 550,
     scale = Math.min(W / (1.9 * hub.r), (H - ninety()) / (1.45 * hub.r)) * zoom,
     ox = W * 0.49 + dx - (hub.x * c - hub.y * s) * scale,
-    oy = H * 0.53 + dy - (hub.x * s + hub.y * c) * scale * pitch;
+    // Durante il filmato la città scende un poco, per fare posto ai volumi.
+    lift = filmOn() ? (FILM_VOLUME - VOLUME) * 0.12 * scale : 0,
+    oy = H * 0.53 + dy + lift - (hub.x * s + hub.y * c) * scale * pitch;
   function ninety() {
     return small ? 110 : 94;
   }
@@ -509,7 +513,7 @@ function draw() {
     high = hi(),
     pal = ramp;
   const ceiling = filmOn() ? filmTop() : 1,
-    filmHeight = (u) => ((filmValue(u) ?? 0) / ceiling) * scale * VOLUME,
+    filmHeight = (u) => ((filmValue(u) ?? 0) / ceiling) * scale * FILM_VOLUME,
     filmColor = (u) => {
       const v = filmValue(u);
       return v == null ? [250, 250, 248] : tint((2 * v) / ceiling);

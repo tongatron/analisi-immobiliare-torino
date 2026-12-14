@@ -1,13 +1,13 @@
 /* Analisi immobiliare di Torino: carta chiara, titoli con grazie, un solo colore per i valori. */
 :root {
-  --paper: #f7f8f6;
+  --paper: #f6f8fb;
   --card: #fff;
   --ink: #15191c;
   --text: #3b4449;
   --muted: #5d676c;
-  --line: #d8dcda;
-  --deep: #0b4a55;
-  --wash: #e6eeec;
+  --line: #d6dce5;
+  --deep: #0d4a8b;
+  --wash: #e6eef9;
   --up: #257de0;
   --down: #d1495b;
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
@@ -65,7 +65,7 @@ h3 {
 select,
 input {
   background: var(--card);
-  border: 1px solid #b9c1bf;
+  border: 1px solid #b7c1cf;
   border-radius: 3px;
   padding: 7px;
 }
@@ -245,7 +245,7 @@ nav,
   display: block;
   height: 8px;
   margin: 6px 0 4px;
-  background: linear-gradient(90deg, #d3e4df, #5b9f9a, #0b4049);
+  background: linear-gradient(90deg, #cfe3fa, #4b91d7, #0c326e);
 }
 #legend span {
   float: right;
@@ -399,7 +399,7 @@ aside {
   padding: 8px 10px;
   font-size: 14px;
   background: var(--card);
-  border: 1px solid #b9c1bf;
+  border: 1px solid #b7c1cf;
   border-radius: 3px;
   list-style: none;
 }
@@ -484,7 +484,7 @@ aside {
   padding: 0;
   color: #fff;
   font-size: 11px;
-  background: #2f7a7b;
+  background: #2d72b8;
   border-radius: 2px 2px 0 0;
 }
 #hist button:hover {
@@ -576,7 +576,7 @@ footer {
   background: var(--deep);
 }
 #trend div:first-child i {
-  background: #a9bcba;
+  background: #a9bdd6;
 }
 .calc {
   display: flex;
@@ -619,7 +619,7 @@ footer {
 #rank i {
   grid-column: span 2;
   height: 4px;
-  background: #7fb0ac;
+  background: #7fb0e4;
 }
 #rank .chosen {
   background: var(--wash);
@@ -680,7 +680,7 @@ footer {
   background: var(--down);
 }
 .keys .other {
-  background: #9dbdb9;
+  background: #9dbfe6;
 }
 .keys .city {
   background: #6f7b80;
@@ -740,8 +740,8 @@ footer {
   fill: var(--up);
 }
 .linePlot .other {
-  stroke: #9dbdb9;
-  fill: #9dbdb9;
+  stroke: #9dbfe6;
+  fill: #9dbfe6;
 }
 .linePlot text.name {
   stroke: none;
@@ -808,7 +808,7 @@ footer {
 }
 #starts button {
   padding: 7px 10px;
-  border: 1px solid #b9c1bf;
+  border: 1px solid #b7c1cf;
   font-size: 13px;
 }
 #starts [aria-pressed="true"] {
@@ -1453,7 +1453,7 @@ button.info:focus-visible {
   content: "Affitto";
 }
 .growthRow .gain {
-  color: #08665c;
+  color: #1560b0;
 }
 .growthRow .loss {
   color: #a63643;

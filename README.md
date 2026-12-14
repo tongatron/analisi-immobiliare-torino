@@ -5,11 +5,11 @@
 **Quanto costa casa a Torino, zona per zona, dal 2004 a oggi.**<br>
 Una mappa 3D interattiva di prezzi, affitti e loro variazioni.
 
-[![Apri il sito](https://img.shields.io/badge/▶_APRI_IL_SITO-mercatoimmobilitaretorino.tongatron.org-0b4a55?style=for-the-badge)](https://mercatoimmobilitaretorino.tongatron.org)
+[![Apri il sito](https://img.shields.io/badge/▶_APRI_IL_SITO-mercatoimmobilitaretorino.tongatron.org-0d4a8b?style=for-the-badge)](https://mercatoimmobilitaretorino.tongatron.org)
 
 [![Licenza MIT](https://img.shields.io/badge/licenza-MIT-ec9730)](LICENSE)
 ![Senza framework](https://img.shields.io/badge/JavaScript-senza_framework-15191c)
-[![Autore](https://img.shields.io/badge/di-tongatron.org-5b9f9a)](https://tongatron.org)
+[![Autore](https://img.shields.io/badge/di-tongatron.org-4b91d7)](https://tongatron.org)
 
 <a href="https://mercatoimmobilitaretorino.tongatron.org"><img src="docs/mappa.png" alt="Mappa 3D di Torino con la zona Aurora evidenziata e il suo andamento" width="100%"></a>
 
@@ -94,6 +94,10 @@ Copia `server.example.json` in `server.json` e indica l’host SSH e la cartella
 `kepler.html` mostra le 18 zone in Kepler.gl 3.2.6. Con Node 20 o successivo esegui `npm ci --legacy-peer-deps --ignore-scripts`, poi `npm run build` e `npm start`. Il token Mapbox è facoltativo.
 
 </details>
+
+## Statistiche di visita
+
+Il sito pubblico conta le visite con un [Umami](https://umami.is) ospitato in proprio, senza cookie. Lo script agisce solo sul dominio del sito: in locale o in una tua copia non invia nulla. Per usare le tue statistiche cambia i dati dello script in `index.html`. I dati dell’Analisi Appartamento non vengono inviati.
 
 ## Come leggere i numeri
 

@@ -168,7 +168,7 @@ const streets = (() => {
         minzoom: 14,
         layout: { visibility: on("buildings") ? "visible" : "none" },
         paint: {
-          "fill-extrusion-color": "#839b9d",
+          "fill-extrusion-color": "#7f95b4",
           "fill-extrusion-opacity": 0.65,
           "fill-extrusion-height": ["get", "height"],
         },
