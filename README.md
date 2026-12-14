@@ -5,13 +5,13 @@
 **Quanto costa casa a Torino, zona per zona, dal 2004 a oggi.**<br>
 Una mappa 3D interattiva di prezzi, affitti e loro variazioni.
 
-[![Apri il sito](https://img.shields.io/badge/▶_APRI_IL_SITO-mercatoimmobilitaretorino.tongatron.org-0d4a8b?style=for-the-badge)](https://mercatoimmobilitaretorino.tongatron.org)
+[![Apri il sito](https://img.shields.io/badge/▶_APRI_IL_SITO-tongatron.org%2Fanalisi--immobiliare--torino-0d4a8b?style=for-the-badge)](https://tongatron.org/analisi-immobiliare-torino/)
 
 [![Licenza MIT](https://img.shields.io/badge/licenza-MIT-ec9730)](LICENSE)
 ![Senza framework](https://img.shields.io/badge/JavaScript-senza_framework-15191c)
 [![Autore](https://img.shields.io/badge/di-tongatron.org-4b91d7)](https://tongatron.org)
 
-<a href="https://mercatoimmobilitaretorino.tongatron.org"><img src="docs/mappa.png" alt="Mappa 3D di Torino con la zona Aurora evidenziata e il suo andamento" width="100%"></a>
+<a href="https://tongatron.org/analisi-immobiliare-torino/"><img src="docs/mappa.png" alt="Mappa 3D di Torino con la zona Aurora evidenziata e il suo andamento" width="100%"></a>
 
 </div>
 
@@ -23,7 +23,6 @@ Una mappa 3D interattiva di prezzi, affitti e loro variazioni.
 | **Tornare indietro nel tempo** | Un filmato mostra i valori anno per anno, dal 2004 al 2026. |
 | **Trovare chi cresce** | 47 zone OMI a confronto, per variazione di prezzi e affitti. |
 | **Analizzare un appartamento** | Indirizzo, metri quadri, prezzo e anno di acquisto: ottieni una stima di quanto vale oggi. I dati restano nel tuo browser. |
-| **Vedere gli annunci** *(beta)* | Case in vendita e in affitto ad Aurora, su mappa stradale. |
 
 ### I prezzi dal 2004 al 2026
 
@@ -31,7 +30,7 @@ Una mappa 3D interattiva di prezzi, affitti e loro variazioni.
 
 ### Dove crescono prezzi e affitti
 
-[<img src="docs/crescita.png" alt="Grafico che incrocia la variazione di prezzi e affitti in 47 zone" width="100%">](https://mercatoimmobilitaretorino.tongatron.org/#crescita)
+[<img src="docs/crescita.png" alt="Grafico che incrocia la variazione di prezzi e affitti in 47 zone" width="100%">](https://tongatron.org/analisi-immobiliare-torino/#crescita)
 
 ## Come leggere i numeri
 
@@ -67,7 +66,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Poi visita [127.0.0.1:8000](http://127.0.0.1:8000).
 
-La mappa 3D funziona senza chiavi. Per la mappa stradale degli annunci copia `mapbox-token.example.js` in `mapbox-token.js` e inserisci il tuo token pubblico Mapbox (`pk.`). Il catalogo degli annunci non è incluso nel repository.
+Non servono chiavi né account.
 
 ## Com’è fatto
 
@@ -80,7 +79,7 @@ JavaScript, Canvas e SVG, senza framework né passaggi di compilazione.
 | `andamento.js` · `tempo.js` | Serie storiche e filmato |
 | `crescita.js` | Confronto fra prezzi e affitti |
 | `casa.js` | Analisi Appartamento |
-| `annunci.js` · `strade.js` | Annunci e mappa stradale |
+| `comuni.js` | Indirizzi e civici, schede, funzioni condivise |
 | `dati.js` · `storico.js` | Prezzi degli annunci e quotazioni OMI |
 | `zone.js` · `civici.js` · `strade.png` | Confini, numeri civici e disegno delle vie |
 
@@ -94,13 +93,9 @@ JavaScript, Canvas e SVG, senza framework né passaggi di compilazione.
 </details>
 
 <details>
-<summary><b>Pubblicare su un tuo server</b></summary>
+<summary><b>Pubblicazione</b></summary>
 
-Copia `server.example.json` in `server.json` e indica l’host SSH e la cartella del sito.
-
-- `./pubblica.sh` copia i file del sito. Serve anche `mapbox-token.js`: il token è visibile a chi apre la pagina, quindi limitalo al tuo dominio nelle impostazioni Mapbox.
-- `node aggiorna-annunci.cjs --test` controlla gli annunci in `candidati-web.json`: un array di oggetti con `tipo` (vendita o affitto), `indirizzo` con civico, `mq`, `prezzo` e `link` alla scheda.
-- `node aggiorna-annunci.cjs --pubblica` aggiorna il catalogo online. Esclude i duplicati, gli annunci fuori da Aurora e quelli non confermati da 14 giorni.
+Il sito è su GitHub Pages: ogni `git push` su `main` aggiorna la versione online. Non ci sono passaggi di compilazione.
 
 </details>
 
@@ -113,7 +108,7 @@ Copia `server.example.json` in `server.json` e indica l’host SSH e la cartella
 
 ## Statistiche di visita
 
-Il sito pubblico conta le visite con un [Umami](https://umami.is) ospitato in proprio, senza cookie. Lo script agisce solo sul dominio del sito: in locale o in una tua copia non invia nulla. Per usare le tue statistiche cambia i dati dello script in `index.html`. I dati dell’Analisi Appartamento non vengono inviati.
+Il sito pubblico conta le visite con un [Umami](https://umami.is) ospitato in proprio, senza cookie. Lo script agisce solo sul dominio `tongatron.org`: in locale o in una tua copia non invia nulla. Per usare le tue statistiche cambia i dati dello script in `index.html`. I dati dell’Analisi Appartamento non vengono inviati.
 
 ## Licenza
 
@@ -128,6 +123,6 @@ La licenza riguarda il codice. I **dati** restano delle rispettive fonti, con le
 <div align="center">
 <br>
 
-**[▶ Apri il sito](https://mercatoimmobilitaretorino.tongatron.org)** · un progetto di **[tongatron.org](https://tongatron.org)**
+**[▶ Apri il sito](https://tongatron.org/analisi-immobiliare-torino/)** · un progetto di **[tongatron.org](https://tongatron.org)**
 
 </div>

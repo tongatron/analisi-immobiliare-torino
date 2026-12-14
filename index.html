@@ -8,14 +8,14 @@
   <meta name="description" content="Quanto costa casa a Torino, zona per zona: mappa 3D di prezzi, affitti e variazioni dal 2004 a oggi." />
   <meta name="author" content="Giovanni Bindi" />
   <meta name="theme-color" content="#15191c" />
-  <link rel="canonical" href="https://mercatoimmobilitaretorino.tongatron.org/" />
+  <link rel="canonical" href="https://tongatron.org/analisi-immobiliare-torino/" />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="it_IT" />
   <meta property="og:site_name" content="Analisi immobiliare di Torino" />
   <meta property="og:title" content="Prezzi delle case a Torino per zona · Analisi immobiliare" />
   <meta property="og:description" content="Quanto costa casa a Torino, zona per zona: mappa 3D di prezzi, affitti e variazioni dal 2004 a oggi." />
-  <meta property="og:url" content="https://mercatoimmobilitaretorino.tongatron.org/" />
-  <meta property="og:image" content="https://mercatoimmobilitaretorino.tongatron.org/og.png" />
+  <meta property="og:url" content="https://tongatron.org/analisi-immobiliare-torino/" />
+  <meta property="og:image" content="https://tongatron.org/analisi-immobiliare-torino/og.png" />
   <meta property="og:image:type" content="image/png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -23,7 +23,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Prezzi delle case a Torino per zona · Analisi immobiliare" />
   <meta name="twitter:description" content="Quanto costa casa a Torino, zona per zona: mappa 3D di prezzi, affitti e variazioni dal 2004 a oggi." />
-  <meta name="twitter:image" content="https://mercatoimmobilitaretorino.tongatron.org/og.png" />
+  <meta name="twitter:image" content="https://tongatron.org/analisi-immobiliare-torino/og.png" />
   <meta name="twitter:image:alt" content="Quanto costa casa a Torino: mappa 3D delle zone, più alte e scure dove il prezzo è maggiore." />
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
@@ -33,39 +33,39 @@
   "@graph": [
     {
       "@type": "WebSite",
-      "@id": "https://mercatoimmobilitaretorino.tongatron.org/#sito",
-      "url": "https://mercatoimmobilitaretorino.tongatron.org/",
+      "@id": "https://tongatron.org/analisi-immobiliare-torino/#sito",
+      "url": "https://tongatron.org/analisi-immobiliare-torino/",
       "name": "Analisi immobiliare di Torino",
       "inLanguage": "it-IT",
       "publisher": {
-        "@id": "https://mercatoimmobilitaretorino.tongatron.org/#autore"
+        "@id": "https://tongatron.org/analisi-immobiliare-torino/#autore"
       }
     },
     {
       "@type": "WebApplication",
-      "@id": "https://mercatoimmobilitaretorino.tongatron.org/#app",
-      "url": "https://mercatoimmobilitaretorino.tongatron.org/",
+      "@id": "https://tongatron.org/analisi-immobiliare-torino/#app",
+      "url": "https://tongatron.org/analisi-immobiliare-torino/",
       "name": "Analisi immobiliare di Torino",
       "description": "Quanto costa casa a Torino, zona per zona: mappa 3D di prezzi, affitti e variazioni dal 2004 a oggi.",
       "applicationCategory": "BusinessApplication",
       "operatingSystem": "Web",
       "inLanguage": "it-IT",
       "isAccessibleForFree": true,
-      "image": "https://mercatoimmobilitaretorino.tongatron.org/og.png",
+      "image": "https://tongatron.org/analisi-immobiliare-torino/og.png",
       "about": {
         "@type": "City",
         "name": "Torino"
       },
       "author": {
-        "@id": "https://mercatoimmobilitaretorino.tongatron.org/#autore"
+        "@id": "https://tongatron.org/analisi-immobiliare-torino/#autore"
       },
       "isPartOf": {
-        "@id": "https://mercatoimmobilitaretorino.tongatron.org/#sito"
+        "@id": "https://tongatron.org/analisi-immobiliare-torino/#sito"
       }
     },
     {
       "@type": "Person",
-      "@id": "https://mercatoimmobilitaretorino.tongatron.org/#autore",
+      "@id": "https://tongatron.org/analisi-immobiliare-torino/#autore",
       "name": "Giovanni Bindi",
       "url": "https://tongatron.org"
     }
@@ -76,7 +76,7 @@
     defer
     src="https://analytics.tongatron.org/script.js"
     data-website-id="126c077e-f196-49d7-bb70-de34ec498691"
-    data-domains="mercatoimmobilitaretorino.tongatron.org"
+    data-domains="tongatron.org"
   ></script>
   <header>
     <div class="brand">Analisi immobiliare di Torino</div>
@@ -95,24 +95,6 @@
         </p>
       </div>
       <div id="stage" class="stage free">
-        <div id="streetView" hidden>
-          <div id="streetTools">
-            <button id="backAtlas">← Zone</button>
-            <select id="deal" aria-label="Tipo di annuncio">
-              <option>Vendita</option>
-              <option>Affitto</option>
-            </select>
-            <select id="baseMap" aria-label="Stile mappa">
-              <option value="streets-v12">Strade</option>
-              <option value="satellite-streets-v12">Satellite</option>
-              <option value="dark-v11">Scura</option>
-            </select>
-            <button id="buildings" aria-pressed="false">3D</button>
-            <button id="density" aria-pressed="false">Densità</button>
-            <button id="fitAds">Inquadra tutti</button>
-          </div>
-          <div id="streets"></div>
-        </div>
         <canvas
           id="map"
           aria-label="Mappa di Torino per macrozone. Puoi selezionare la zona anche dalla classifica."
@@ -236,14 +218,6 @@
           aria-controls="growthPanel"
         >
           Crescita
-        </button>
-        <button
-          id="tabAds"
-          role="tab"
-          aria-selected="false"
-          aria-controls="adPanel"
-        >
-          Annunci (beta)
         </button>
       </div>
       <div id="zonePanel" role="tabpanel" aria-labelledby="tabZones">
@@ -461,69 +435,6 @@
           </p>
         </details>
       </div>
-      <div id="adPanel" role="tabpanel" aria-labelledby="tabAds" hidden>
-        <div class="betaNotice">
-          <strong>Aurora</strong>
-          <p>
-            La funzione è in sviluppo e per ora è limitata alla zona Aurora.
-          </p>
-        </div>
-        <p id="feedStatus" role="status"></p>
-        <p id="streetStatus" role="status"></p>
-        <p id="adEmpty"></p>
-        <div id="adBody" hidden>
-          <p id="adCount"></p>
-          <h2>Prezzo al m² e superficie</h2>
-          <div class="keys">
-            <span><i class="below"></i>Sotto la media</span
-            ><span><i class="near"></i>Entro il 10%</span
-            ><span><i class="above"></i>Sopra la media</span>
-          </div>
-          <div class="plot">
-            <div id="adPlot"></div>
-            <div id="plotTip" class="chartTip" hidden></div>
-          </div>
-          <p>
-            Confronto con la media di novembre 2026 dell’intera macrozona, che
-            può unire quartieri molto diversi.
-          </p>
-          <h2>Immobili simili</h2>
-          <div class="want">
-            <label
-              >Superficie m²<input
-                id="wantSqm"
-                type="number"
-                min="10"
-                max="2000"
-                value="80" /></label
-            ><label
-              >Piano<input
-                id="wantFloor"
-                type="number"
-                min="0"
-                max="40"
-                placeholder="Tutti" /></label
-            ><label
-              >Ascensore<select id="wantLift">
-                <option value="">Indifferente</option>
-                <option value="sì">Sì</option>
-                <option value="no">No</option>
-              </select></label
-            ><label
-              >Stato<select id="wantState">
-                <option value="">Indifferente</option>
-                <option>da ristrutturare</option>
-                <option>buono</option>
-                <option>ristrutturato</option>
-                <option>nuovo</option>
-              </select></label
-            >
-          </div>
-          <div id="similar" aria-live="polite"></div>
-          <h2>Elenco</h2>
-          <ul id="adList"></ul>
-        </div>
-      </div>
       <div
         id="homePanel"
         role="region"
@@ -737,7 +648,7 @@
       bianche non hanno dati. La scala resta fissa tra periodi e filtri.
       L’arancione indica la zona selezionata.
     </p>
-    <h3>Zone e annunci</h3>
+    <h3>Zone</h3>
     <p>
       I confini sono le 94 zone statistiche della
       <a href="https://www.dati.gov.it/" target="_blank" rel="noopener"
@@ -748,21 +659,9 @@
       il prezzo della sua macrozona.
     </p>
     <p>
-      La scheda Annunci (beta) copre solo Aurora, che nella mappa comprende
-      Borgata Aurora, Borgo Dora - Valdocco e Borgo Rossini. La raccolta
-      automatica usa schede pubbliche di Immobiliare.it e Idealista. La data
-      indica la rilevazione, la disponibilità va verificata sulla fonte. Le
-      schede pubbliche scadono dopo 14 giorni senza conferma. La densità mostra
-      il numero di annunci vicini, indipendentemente dal prezzo. La cartografia
-      stradale è fornita da Mapbox. L’indirizzo diventa un punto con i civici
-      comunali del 2020, senza servizi esterni. Se il civico manca, la posizione
-      usa il più vicino nella stessa via.
-    </p>
-    <p>
-      La somiglianza somma le differenze di superficie, piano, ascensore e
-      stato. Uno scarto del 20% sulla superficie pesa come due piani o come
-      l’ascensore diverso. Un dato mancante conta mezzo punto. La fascia va dal
-      prezzo al m² più basso al più alto dei cinque annunci più simili.
+      In Analisi Appartamento l’indirizzo diventa un punto con i civici comunali
+      del 2020, senza servizi esterni. Se il civico manca, la posizione usa il
+      più vicino nella stessa via.
     </p>
     <h3>Andamento</h3>
     <p>
@@ -830,7 +729,7 @@
   <script src="dati.js"></script>
   <script src="zone.js"></script>
   <script src="storico.js"></script>
-  <script src="annunci.js"></script>
+  <script src="comuni.js"></script>
   <script src="andamento.js"></script>
   <script src="crescita.js"></script>
   <script src="analysis.js"></script>
@@ -838,7 +737,5 @@
   <script src="tempo.js"></script>
   <script src="evidenza.js"></script>
   <script src="casa.js"></script>
-  <script src="mapbox-token.js"></script>
-  <script src="strade.js"></script>
   <script src="app.js"></script>
 </html>

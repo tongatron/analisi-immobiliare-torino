@@ -255,7 +255,6 @@ function update() {
       "<small>Bianco per le zone senza dati</small>";
   $("filmStart").hidden = filmOn() || mode === 2;
   $("omiInfo").hidden = mode === 2;
-  renderAds();
   if (!$("trendPanel").hidden) renderTrend();
   renderFocus();
   transition();
@@ -746,5 +745,5 @@ new ResizeObserver(resize).observe(cv);
 resize();
 update();
 initTrend();
-initAds();
+initTabs();
 initHome();

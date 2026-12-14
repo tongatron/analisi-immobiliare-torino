@@ -2,7 +2,7 @@
   "name": "analisi-immobiliare-torino",
   "private": true,
   "license": "MIT",
-  "homepage": "https://mercatoimmobilitaretorino.tongatron.org",
+  "homepage": "https://tongatron.org/analisi-immobiliare-torino/",
   "author": "Giovanni Bindi (https://tongatron.org)",
   "scripts": {
     "start": "python3 -m http.server 8000 --bind 127.0.0.1",
