@@ -1,13 +1,61 @@
-// Confronto diretto fra zone OMI che hanno dati validi in entrambi i periodi.
-// «at» è l'anno di arrivo, anche con decimali: fra due anni il passaggio è graduale.
-function growthData(year, at = OMI.years.at(-1)) {
-  const start = OMI.years.indexOf(year),
-    pos = at - OMI.years[0],
+// Due fonti con le stesse funzioni. Il «tempo» è l'anno per le quotazioni OMI,
+// il numero del mese (0 = agosto 2018) per gli annunci di Immobiliare.it.
+const MONTHS = "gen feb mar apr mag giu lug ago set ott nov dic".split(" "),
+  MONTHS_LONG = (
+    "gennaio febbraio marzo aprile maggio giugno luglio " +
+    "agosto settembre ottobre novembre dicembre"
+  ).split(" "),
+  // Indice del mese → [mese 0-11, anno].
+  monthOf = (i) => [(i + 7) % 12, 2018 + Math.floor((i + 7) / 12)],
+  monthText = (i, names = MONTHS) => {
+    const [m, y] = monthOf(Math.round(i));
+    return names[m] + " " + y;
+  };
+const SOURCES = {
+  omi: {
+    zones: () => OMI.zones,
+    first: 2018,
+    last: OMI.years.at(-1),
+    // Il menu indica l'anno di partenza.
+    start: (year) => year,
+    index: (t) => t - OMI.years[0],
+    perMs: 1 / 1200,
+    year: (t) => Math.round(t),
+    label: (t) => Math.round(t),
+    pick: "C8",
+  },
+  immo: {
+    zones: () =>
+      IMMO.zones.map((z) => ({
+        ...z,
+        c: z.n,
+        full: z.n,
+        // Aurora e Barriera hanno un solo valore sul portale.
+        n: z.m === 7 ? "Aurora e Barriera" : abbr[z.m],
+      })),
+    first: 0,
+    last: IMMO.city.sale.length - 1,
+    // Novembre dell'anno scelto.
+    start: (year) => (year - 2018) * 12 + 3,
+    index: (t) => t,
+    perMs: 1 / 100,
+    year: (t) => monthOf(Math.round(t))[1],
+    label: (t) => monthText(t),
+    pick: "Campidoglio, San Donato, Cit Turin",
+  },
+};
+let growthKind = "omi";
+const source = () => SOURCES[growthKind];
+// Variazione fra «from» e «at»: con i decimali il passaggio è graduale.
+function growthData(from, at = source().last) {
+  const src = source(),
+    start = src.index(from),
+    pos = src.index(at),
     i = Math.floor(pos),
     value = (list) =>
       pos === i ? list[i] : list[i] + (list[i + 1] - list[i]) * (pos - i);
-  return OMI.zones.flatMap((z) => {
-    // Restano solo le zone che esistono ancora nell'ultimo anno.
+  return src.zones().flatMap((z) => {
+    // Restano solo le zone che esistono ancora nell'ultimo periodo.
     if (!(z.sale.at(-1) > 0 && z.rent.at(-1) > 0)) return [];
     const price = value(z.sale),
       rent = value(z.rent),
@@ -35,14 +83,13 @@ function growthData(year, at = OMI.years.at(-1)) {
 let growthPick = "C8",
   growthDots = [],
   growthLong = false,
-  growthTime = OMI.years.at(-1),
+  growthTime = SOURCES.omi.last,
   growthRun = 0,
   growthScene = null;
-// Primo anno della vista animata.
-const GROWTH_FIRST = 2018;
 // Dove stava ogni nome al fotogramma precedente, per non farlo saltare.
 const growthSpots = new Map(),
-  growthSince = () => (growthLong ? GROWTH_FIRST : +$("growthFrom").value);
+  growthSince = () =>
+    growthLong ? source().first : source().start(+$("growthFrom").value);
 const wideGrowth = matchMedia("(min-width: 821px)"),
   growthOpen = () => !$("growthPanel").hidden,
   bothUp = (a) => a.saleChange > 0 && a.rentChange > 0;
@@ -61,15 +108,22 @@ function growthLede() {
   if (!growthOpen() || !wideGrowth.matches) return false;
   const year = growthSince(),
     all = growthData(year);
+  const immo = growthKind === "immo";
   $("lede").textContent = "Dove cresce il valore delle case?";
   $("ledeText").textContent =
     "In " +
     all.filter(bothUp).length +
     " zone su " +
     all.length +
-    " aumentano sia le quotazioni di vendita sia i canoni. Dati OMI, dal " +
-    year +
-    " al primo semestre 2026.";
+    (immo
+      ? " aumentano sia i prezzi di vendita sia i canoni richiesti. Annunci di Immobiliare.it, da " +
+        monthText(year, MONTHS_LONG) +
+        " a " +
+        monthText(source().last, MONTHS_LONG) +
+        "."
+      : " aumentano sia le quotazioni di vendita sia i canoni. Dati OMI, dal " +
+        year +
+        " al primo semestre 2026.");
   return true;
 }
 // Con il punto delle migliaia «2.025 €» non si confonde con l'anno.
@@ -100,6 +154,17 @@ function renderGrowth() {
     list = all
       .filter((a) => a.price <= cap && keep(a))
       .sort((a, b) => order(a, b) || a.z.n.localeCompare(b.z.n, "it"));
+  const immo = growthKind === "immo",
+    src = source(),
+    period = immo
+      ? monthText(year) + " → " + monthText(src.last)
+      : year + " → 1° semestre 2026";
+  $("growthIntro").textContent = immo
+    ? "Confronta i prezzi e i canoni richiesti negli annunci di Immobiliare.it nelle 17 zone del portale, fino a novembre 2026."
+    : "Confronta le quotazioni di vendita e i canoni delle zone OMI di tutta Torino. Il confronto termina al primo semestre 2026.";
+  $("growthZoneHead").textContent = immo ? "Zona" : "Zona OMI";
+  $("growthOmi").setAttribute("aria-pressed", String(!immo));
+  $("growthImmo").setAttribute("aria-pressed", String(immo));
   if (!all.some((a) => a.z.c === growthPick)) growthPick = all[0].z.c;
   const picked = all.find((a) => a.z.c === growthPick),
     change = (v) => el("b", signed(v, 1), v > 0 ? "gain" : v < 0 ? "loss" : "");
@@ -119,9 +184,9 @@ function renderGrowth() {
     keep,
     // Nel filmato gli assi restano fermi su tutti gli anni, così si confrontano.
     range: growthLong
-      ? OMI.years
-          .filter((y) => y >= year)
-          .flatMap((y) => growthData(year, y))
+      ? Array.from({ length: src.last - year + 1 }, (_, k) =>
+          growthData(year, year + k),
+        ).flat()
       : all,
   };
   $("growthRecent").setAttribute("aria-pressed", String(!growthLong));
@@ -151,6 +216,7 @@ function renderGrowth() {
     );
     pair.append(box);
   }
+  open.hidden = immo;
   open.onclick = () => {
     if (mode === 2) mode = 0;
     $("low").value = $("high").value = "";
@@ -163,16 +229,30 @@ function renderGrowth() {
   };
   $("growthCard").replaceChildren(
     el("strong", picked.z.n),
-    el("p", "Zona OMI " + picked.z.c + " · " + year + " → 1° semestre 2026"),
+    el(
+      "p",
+      immo
+        ? "Annunci · " + period
+        : "Zona OMI " + picked.z.c + " · " + period,
+    ),
     pair,
     open,
   );
 
-  const city = el("div", null, "growthRow");
+  const city = el("div", null, "growthRow"),
+    cityChange = (list) => 100 * (list.at(-1) / list[year] - 1);
   city.append(
-    el("strong", "Mediana Torino"),
-    change(median(all.map((a) => a.saleChange))),
-    change(median(all.map((a) => a.rentChange))),
+    el("strong", immo ? "Torino" : "Mediana Torino"),
+    change(
+      immo
+        ? cityChange(IMMO.city.sale)
+        : median(all.map((a) => a.saleChange)),
+    ),
+    change(
+      immo
+        ? cityChange(IMMO.city.rent)
+        : median(all.map((a) => a.rentChange)),
+    ),
   );
   $("growthCity").replaceChildren(city);
   $("growthCount").textContent = list.length
@@ -184,7 +264,7 @@ function renderGrowth() {
         name = el("span", a.z.n),
         sale = el("span"),
         rent = el("span");
-      name.append(el("small", a.z.c + " · " + abbr[a.z.m]));
+      name.append(el("small", a.z.full || a.z.c + " · " + abbr[a.z.m]));
       sale.append(change(a.saleChange), el("small", fmt(a.price) + " €/m²"));
       rent.append(change(a.rentChange), el("small", fmt(a.rent, 2) + " €/m²"));
       row.append(name, sale, rent);
@@ -205,11 +285,13 @@ function drawFrame() {
     year = growthSince(),
     shown = growthLong ? growthData(year, growthTime) : all;
   if (growthLong) {
+    $("growthRange").min = source().first;
+    $("growthRange").max = source().last;
     $("growthRange").value = growthTime;
-    $("growthYear").textContent = Math.round(growthTime);
+    $("growthYear").textContent = source().label(growthTime);
     $("growthRange").setAttribute(
       "aria-valuetext",
-      String(Math.round(growthTime)),
+      String(source().label(growthTime)),
     );
   }
   drawGrowth(
@@ -226,8 +308,7 @@ function pauseGrowth() {
   $("growthPlay").setAttribute("aria-label", "Riproduci");
 }
 function playGrowth() {
-  const first = GROWTH_FIRST,
-    last = OMI.years.at(-1);
+  const { first, last, perMs } = source();
   if (growthTime >= last) growthTime = first;
   $("growthPlay").textContent = "❚❚";
   $("growthPlay").setAttribute("aria-label", "Pausa");
@@ -238,7 +319,7 @@ function playGrowth() {
     const dt = Math.max(0, Math.min(80, now - before));
     before = now;
     if (wait > 0) wait -= dt;
-    else growthTime = Math.min(last, growthTime + dt / 1200);
+    else growthTime = Math.min(last, growthTime + dt * perMs);
     drawFrame();
     if (growthTime >= last) pauseGrowth();
     else growthRun = requestAnimationFrame(step);
@@ -246,15 +327,21 @@ function playGrowth() {
   cancelAnimationFrame(growthRun);
   growthRun = requestAnimationFrame(step);
 }
-function setGrowthLong(long) {
-  if (long === growthLong) return;
+// Cambia fonte o periodo; la vista animata riparte dall'inizio.
+function setGrowth(kind, long) {
+  if (kind === growthKind && long === growthLong) return;
   pauseGrowth();
+  if (kind !== growthKind) {
+    source().pick = growthPick;
+    growthKind = kind;
+    growthPick = source().pick;
+  }
   growthLong = long;
   growthSpots.clear();
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  growthTime = long && !still ? GROWTH_FIRST : OMI.years.at(-1);
+  growthTime = long && !still ? source().first : source().last;
   renderGrowth();
-  // Chi preferisce meno movimento vede l'ultimo anno e usa il cursore.
+  // Chi preferisce meno movimento vede l'ultimo periodo e usa il cursore.
   if (long && !still) playGrowth();
 }
 function pickGrowth(code) {
@@ -302,7 +389,7 @@ function drawGrowth(all, listed, picked, range = all) {
   svg.setAttribute("role", "img");
   svg.setAttribute(
     "aria-label",
-    (growthLong ? "Anno " + Math.round(growthTime) + ". " : "") +
+    (growthLong ? source().label(growthTime) + ". " : "") +
       "Variazione dei prezzi e degli affitti in " +
       all.length +
       " zone OMI. Gli stessi valori sono nell’elenco.",
@@ -339,7 +426,7 @@ function drawGrowth(all, listed, picked, range = all) {
     add(
       "text",
       { class: "bigYear", x: L + 12, y: T + 44 },
-      Math.round(growthTime),
+      source().year(growthTime),
     );
 
   growthDots = all.map((a) => ({
@@ -485,12 +572,11 @@ function initGrowth() {
       return best;
     };
   $("tabGrowth").onclick = () => showTab("growth");
-  $("growthRecent").onclick = () => setGrowthLong(false);
-  $("growthLong").onclick = () => setGrowthLong(true);
+  $("growthRecent").onclick = () => setGrowth(growthKind, false);
+  $("growthLong").onclick = () => setGrowth(growthKind, true);
+  $("growthOmi").onclick = () => setGrowth("omi", growthLong);
+  $("growthImmo").onclick = () => setGrowth("immo", growthLong);
   $("growthPlay").onclick = () => (growthRun ? pauseGrowth() : playGrowth());
-  $("growthRange").min = GROWTH_FIRST;
-  $("growthLong").textContent = "Dal " + GROWTH_FIRST;
-  $("growthRange").max = OMI.years.at(-1);
   $("growthRange").oninput = () => {
     pauseGrowth();
     growthTime = +$("growthRange").value;

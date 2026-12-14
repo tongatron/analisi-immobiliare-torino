@@ -360,14 +360,17 @@
         hidden
       >
         <h2>Quartieri in crescita</h2>
-        <p>
-          Confronta le quotazioni di vendita e i canoni delle zone OMI di tutta
-          Torino. Il confronto termina al primo semestre 2026.
-        </p>
+        <p id="growthIntro"></p>
         <div id="growthView">
+          <div class="growthBars">
+          <div class="growthModes" role="group" aria-label="Fonte dei dati">
+            <button id="growthOmi" aria-pressed="true">Quotazioni OMI</button
+            ><button id="growthImmo" aria-pressed="false">Immobiliare.it</button>
+          </div>
           <div class="growthModes" role="group" aria-label="Periodo del grafico">
             <button id="growthRecent" aria-pressed="true">Ultimi anni</button
             ><button id="growthLong" aria-pressed="false">Dal 2018</button>
+          </div>
           </div>
           <div class="keys">
             <span><i class="listed"></i><span id="growthKey"></span></span
@@ -421,7 +424,7 @@
         </div>
         <p id="growthCount" aria-live="polite"></p>
         <div class="growthRow growthHeading">
-          <span>Zona OMI</span><span>Vendita</span><span>Affitto</span>
+          <span id="growthZoneHead">Zona OMI</span><span>Vendita</span><span>Affitto</span>
         </div>
         <div id="growthCity"></div>
         <div id="growthList"></div>
@@ -640,6 +643,11 @@
       disponibili per ogni anno dal 2004. Sono misure diverse e i valori non
       coincidono.
     </p>
+    <p>
+      Nella scheda Crescita si può scegliere la fonte. La vista Immobiliare.it
+      usa le serie mensili dei prezzi richiesti pubblicate dal portale, da
+      agosto 2018 a novembre 2026, rilevate il 14 dicembre 2026.
+    </p>
     <h3>Come leggere la mappa</h3>
     <p>
       <a
@@ -745,6 +753,7 @@
   <script src="dati.js"></script>
   <script src="zone.js"></script>
   <script src="storico.js"></script>
+  <script src="immobiliare.js"></script>
   <script src="comuni.js"></script>
   <script src="andamento.js"></script>
   <script src="crescita.js"></script>

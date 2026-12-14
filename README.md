@@ -48,7 +48,7 @@ Una mappa 3D interattiva di prezzi, affitti e loro variazioni.
 
 | Dati | Fonte |
 |---|---|
-| Prezzi e affitti richiesti, novembre 2026 | [Immobiliare.it](https://www.immobiliare.it/mercato-immobiliare/piemonte/torino/) |
+| Prezzi e affitti richiesti, agosto 2018 – novembre 2026 | [Immobiliare.it](https://www.immobiliare.it/mercato-immobiliare/piemonte/torino/) |
 | Quotazioni 2004–2026 | Agenzia delle Entrate – OMI, tramite [3eurotools.it](https://3eurotools.it/api-quotazioni-immobiliari) |
 | Zone statistiche | [Città di Torino](http://geoportale.comune.torino.it/geodati/zip/zone_statistiche_geo.zip), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.it) |
 | Numeri civici 2020 | [Città di Torino](https://www.dati.gov.it/node/view-dataset/dataset?id=30ca3c4a-1979-4fe0-97f3-d05d16bc6d26), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.it) |
@@ -80,7 +80,7 @@ JavaScript, Canvas e SVG, senza framework né passaggi di compilazione.
 | `crescita.js` | Confronto fra prezzi e affitti |
 | `casa.js` | Analisi Appartamento |
 | `comuni.js` | Indirizzi e civici, schede, funzioni condivise |
-| `dati.js` · `storico.js` | Prezzi degli annunci e quotazioni OMI |
+| `dati.js` · `immobiliare.js` · `storico.js` | Prezzi degli annunci, serie mensili dal 2018 e quotazioni OMI |
 | `zone.js` · `civici.js` · `strade.png` | Confini, numeri civici e disegno delle vie |
 
 <details>
