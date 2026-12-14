@@ -784,3 +784,9 @@ update();
 initTrend();
 initTabs();
 initHome();
+// La mappa parte animata, salvo su un'altra scheda o se si preferisce meno movimento.
+if (
+  !$("zonePanel").hidden &&
+  !matchMedia("(prefers-reduced-motion: reduce)").matches
+)
+  startFilm(true);

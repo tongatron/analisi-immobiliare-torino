@@ -173,7 +173,7 @@ function showTab(name) {
   }
   placeGrowth();
   if (name === "trend") renderTrend();
-  if (name === "growth") renderGrowth();
+  if (name === "growth") openGrowth();
   if (name === "home") renderHome();
 }
 function initTabs() {

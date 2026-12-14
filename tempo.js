@@ -67,7 +67,8 @@ function playFilm() {
   };
   filmRun = requestAnimationFrame(step);
 }
-function startFilm() {
+// auto: avvio all'apertura della pagina, senza spostare il fuoco.
+function startFilm(auto = false) {
   film = src().first;
   setFilmRange();
   $("filmBar").hidden = false;
@@ -78,7 +79,7 @@ function startFilm() {
     pauseFilm();
     showFilm();
   } else playFilm();
-  $("filmPlay").focus({ preventScroll: true });
+  if (!auto) $("filmPlay").focus({ preventScroll: true });
 }
 function stopFilm() {
   if (!filmOn()) return;
@@ -89,7 +90,7 @@ function stopFilm() {
   update();
 }
 function initFilm() {
-  $("filmStart").onclick = startFilm;
+  $("filmStart").onclick = () => startFilm();
   $("filmPlay").onclick = () => (filmRun ? pauseFilm() : playFilm());
   $("filmClose").onclick = stopFilm;
   $("filmRange").oninput = () => {

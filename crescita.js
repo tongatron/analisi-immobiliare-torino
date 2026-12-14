@@ -14,7 +14,8 @@ const MONTHS = "gen feb mar apr mag giu lug ago set ott nov dic".split(" "),
 const SOURCES = {
   omi: {
     zones: () => OMI.zones,
-    first: 2018,
+    // Come il filmato della mappa: dal primo anno delle quotazioni.
+    first: OMI_YEARS[0],
     last: OMI.years.at(-1),
     // Il menu indica l'anno di partenza.
     start: (year) => year,
@@ -81,7 +82,8 @@ function growthData(from, at = source().last) {
 // Scheda Crescita: grafico prezzi-affitti, zona scelta ed elenco filtrato.
 let growthPick = source().pick,
   growthDots = [],
-  growthLong = false,
+  // La scheda si apre sul filmato.
+  growthLong = true,
   growthTime = source().last,
   growthRun = 0,
   growthScene = null;
@@ -188,6 +190,7 @@ function renderGrowth() {
   };
   $("growthRecent").setAttribute("aria-pressed", String(!growthLong));
   $("growthLong").setAttribute("aria-pressed", String(growthLong));
+  $("growthLong").textContent = "Dal " + SRC[dataSource].years[0];
   $("growthFrom").closest("label").hidden = growthLong;
   $("growthBar").hidden = !growthLong;
   drawFrame();
@@ -341,10 +344,17 @@ function setGrowth(long) {
   if (long === growthLong) return;
   pauseGrowth();
   growthLong = long;
+  openGrowth();
+}
+// Disegna la scheda e fa partire il filmato. Chi preferisce meno movimento
+// vede l'ultimo periodo e usa il cursore.
+function openGrowth() {
   restartGrowth();
   renderGrowth();
-  // Chi preferisce meno movimento vede l'ultimo periodo e usa il cursore.
-  if (growthTime !== source().last) playGrowth();
+  autoplayGrowth();
+}
+function autoplayGrowth() {
+  if (growthLong && growthTime !== source().last) playGrowth();
 }
 function pickGrowth(code) {
   growthPick = code;

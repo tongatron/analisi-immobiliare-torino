@@ -106,7 +106,10 @@ function setSource(next) {
     matchMedia("(prefers-reduced-motion: reduce)").matches
       ? showFilm()
       : playFilm();
-  if (!$("growthPanel").hidden) renderGrowth();
+  if (!$("growthPanel").hidden) {
+    renderGrowth();
+    autoplayGrowth();
+  }
   if (!$("homePanel").hidden) renderHome();
 }
 function syncSource() {
