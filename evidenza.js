@@ -22,7 +22,7 @@ function renderFocus() {
   if (!on) return;
   const r = rows[sel],
     data = focusSeries(sel),
-    year = filmOn() ? Math.round(film) : null,
+    s = src(),
     shown = filmOn() ? filmValue(sel) : val(r),
     change = annual(r),
     per = ["/m²", "/m² al mese", ""][mode];
@@ -34,7 +34,7 @@ function renderFocus() {
       : (change < 0 ? "▼ " : "▲ ") + signed(change, 1) + " annuo";
   $("focusYear").className = change < 0 ? "neg" : "";
   $("focusNote").textContent = filmOn()
-    ? "Quotazione OMI, " + year
+    ? (dataSource === "omi" ? "Quotazione OMI, " : "Annunci, ") + s.label(film)
     : "Annunci, novembre " +
       (old ? "2025*" : "2026") +
       (r.shared ? " · prezzo comune" : "");
@@ -42,7 +42,7 @@ function renderFocus() {
   $("focusMore").hidden = mode === 2 || data.length < 2;
   if (data.length < 2) {
     $("focusPlot").replaceChildren();
-    $("focusText").textContent = "Storico OMI non disponibile per questa zona.";
+    $("focusText").textContent = "Storico non disponibile per questa zona.";
     return;
   }
   const W0 = $("focusPlot").clientWidth || 208,
@@ -57,23 +57,28 @@ function renderFocus() {
     value = filmOn() ? (filmValue(sel, at) ?? first.v) : last.v,
     brief = (v) => num(v).replace(" ", "\u00a0");
   $("focusPlot").innerHTML =
-    `<svg viewBox="0 0 ${W0} ${H0}" role="img" aria-label="Andamento OMI dal ${first.y} al ${last.y}">` +
+    `<svg viewBox="0 0 ${W0} ${H0}" role="img" aria-label="Andamento ${s.name} da ${s.label(first.y)} a ${s.label(last.y)}">` +
     `<path class="base" d="M4 48H${W0 - 4}"/>` +
     `<path d="M${data.map((p) => X(p.y).toFixed(1) + " " + Y(p.v).toFixed(1)).join("L")}"/>` +
     `<circle cx="${X(at)}" cy="${Y(value)}" r="4.5"/>` +
-    `<text x="4" y="62">${first.y}: ${brief(first.v)}</text>` +
-    `<text x="${W0 - 4}" y="62" text-anchor="end">${last.y}: ${brief(last.v)}</text></svg>`;
+    `<text x="4" y="62">${s.label(first.y)}: ${brief(first.v)}</text>` +
+    `<text x="${W0 - 4}" y="62" text-anchor="end">${s.label(last.y)}: ${brief(last.v)}</text></svg>`;
+  const kind = dataSource === "omi" ? "OMI" : "annunci";
   $("focusText").textContent =
     mode === 2
-      ? "Resa OMI: " +
+      ? "Resa " +
+        kind +
+        ": " +
         (last.v >= first.v ? "+" : "−") +
         fmt(Math.abs(last.v - first.v), 1) +
         " punti dal " +
-        first.y
-      : "Andamento OMI: " +
+        s.years[0]
+      : "Andamento " +
+        kind +
+        ": " +
         signed(100 * (last.v / first.v - 1)) +
         " dal " +
-        first.y;
+        s.years[0];
 }
 function initFocus() {
   $("focusClose").onclick = clearFocus;

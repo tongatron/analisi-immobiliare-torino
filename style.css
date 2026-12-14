@@ -325,9 +325,13 @@ nav,
   font: 700 34px/1 var(--serif);
   letter-spacing: -1px;
 }
+/* «nov 2026» è più largo di un anno: sta su una riga, sopra il testo. */
+#filmYear {
+  grid-column: 1 / -1;
+  white-space: nowrap;
+}
 #filmText {
-  grid-column: 2 / -1;
-  padding-left: 40px;
+  grid-column: 1 / -1;
   font-size: 13px;
   text-align: right;
   color: var(--text);
@@ -1401,6 +1405,18 @@ button.info:focus-visible {
 .stage > #growthView .plot {
   flex: 1;
   min-height: 0;
+}
+.sourcePick {
+  width: max-content;
+  max-width: 100%;
+}
+#trendBody > .sourcePick,
+#homePanel > .sourcePick {
+  margin-bottom: 12px;
+}
+#mapSource {
+  margin: 0 auto 6px;
+  pointer-events: auto;
 }
 .growthBars {
   display: flex;

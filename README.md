@@ -20,8 +20,8 @@ Una mappa 3D interattiva di prezzi, affitti e loro variazioni.
 | | |
 |---|---|
 | **Esplorare la mappa** | 18 zone in 3D: più una zona è alta e scura, più costa. Scegli vendita, affitto o resa lorda. |
-| **Tornare indietro nel tempo** | Un filmato mostra i valori anno per anno, dal 2004 al 2026. |
-| **Trovare chi cresce** | 47 zone OMI a confronto, per variazione di prezzi e affitti. |
+| **Tornare indietro nel tempo** | Un filmato mostra i prezzi degli annunci mese per mese dal 2018, oppure le quotazioni OMI dal 2004. |
+| **Trovare chi cresce** | 17 zone del portale o 47 zone OMI a confronto, per variazione di prezzi e affitti. |
 | **Analizzare un appartamento** | Indirizzo, metri quadri, prezzo e anno di acquisto: ottieni una stima di quanto vale oggi. I dati restano nel tuo browser. |
 
 ### I prezzi dal 2004 al 2026
@@ -34,7 +34,7 @@ Una mappa 3D interattiva di prezzi, affitti e loro variazioni.
 
 ## Come leggere i numeri
 
-**Due misure diverse.** La mappa usa i prezzi *richiesti negli annunci*. Filmato, andamento, crescita e analisi dell’appartamento usano le *quotazioni OMI*. I valori non coincidono e non vanno confrontati fra loro.
+**Due misure diverse, mai mescolate.** La mappa usa i prezzi *richiesti negli annunci*. In filmato, andamento, crescita e analisi dell’appartamento scegli la fonte: annunci (dal 2018) o *quotazioni OMI* (dal 2004). I valori non coincidono e non vanno confrontati fra loro.
 
 - **Novembre 2025** è una stima, ricavata dalle variazioni annue pubblicate.
 - **Il 2026 OMI** comprende solo il primo semestre.

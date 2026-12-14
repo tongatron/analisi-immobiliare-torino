@@ -90,9 +90,14 @@ function renderLede() {
     what = ["prezzo", "canone", "rendimento"][mode];
   if (filmOn()) {
     $("lede").textContent =
-      "Come sono cambiati i " + (mode ? "canoni" : "prezzi") + " dal " + FIRST;
+      "Come sono cambiati i " +
+      (mode ? "canoni" : "prezzi") +
+      " dal " +
+      src().years[0];
     $("ledeText").textContent =
-      "Quotazioni OMI dell’Agenzia delle Entrate, anno per anno. Non sono i prezzi degli annunci.";
+      dataSource === "immo"
+        ? "Prezzi richiesti negli annunci di Immobiliare.it, mese per mese."
+        : "Quotazioni OMI dell’Agenzia delle Entrate, anno per anno. Non sono i prezzi degli annunci.";
     return;
   }
   if (region?.size === 1) {
@@ -176,7 +181,8 @@ function update() {
   // Aurora e Barriera hanno lo stesso prezzo sul portale, ma valori OMI diversi.
   $("splitNote").hidden = !r.shared;
   if (r.shared) {
-    const omi = (i) => euro(series(i).at(-1).v).replace(" ", "\u00a0") + "/m²";
+    const omi = (i) =>
+      euro(series(i, omiKey(), "omi").at(-1).v).replace(" ", "\u00a0") + "/m²";
     $("splitText").textContent =
       "Prezzo comune: Immobiliare.it pubblica un solo valore per Aurora, Barriera di Milano e Rebaudengo." +
       (mode === 2
@@ -246,7 +252,7 @@ function update() {
     $("legend").innerHTML =
       "<b>" +
       labels[mode] +
-      " OMI · " +
+      (dataSource === "omi" ? " OMI · " : " annunci · ") +
       unit() +
       "</b><i></i><span>" +
       num(filmTop()) +
@@ -254,7 +260,11 @@ function update() {
       num(0) +
       "<small>Bianco per le zone senza dati</small>";
   $("filmStart").hidden = filmOn() || mode === 2;
-  $("omiInfo").hidden = mode === 2;
+  $("filmStart").textContent =
+    dataSource === "immo"
+      ? "▶ Prezzi degli annunci dal 2018"
+      : "▶ Valori OMI dal " + SRC.omi.first + " a oggi";
+  $("mapSource").hidden = $("omiInfo").hidden = mode === 2;
   if (!$("trendPanel").hidden) renderTrend();
   renderFocus();
   transition();
@@ -678,12 +688,14 @@ function filmTip(u) {
   return (
     rows[u].name +
     " · " +
-    Math.round(film) +
+    src().label(film) +
     ": " +
-    (v == null ? "senza dati" : num(v) + "/m² OMI") +
-    (d == null || Math.round(film) === FIRST
+    (v == null
+      ? "senza dati"
+      : num(v) + "/m²" + (dataSource === "omi" ? " OMI" : "")) +
+    (d == null || !filmStarted()
       ? ""
-      : " · " + signed(d) + " dal " + FIRST)
+      : " · " + signed(d) + " dal " + src().years[0])
   );
 }
 function scaleBy(f) {
@@ -738,7 +750,8 @@ initFocus();
 angle = 1.05;
 $("modeInfo").onclick = () => $("modeSource").showModal();
 $("priceInfo").onclick = () => $("priceSource").showModal();
-$("omiInfo").onclick = () => $("omiSource").showModal();
+$("omiInfo").onclick = () =>
+  $(dataSource === "omi" ? "omiSource" : "priceSource").showModal();
 img.onload = draw;
 img.src = "strade.png";
 new ResizeObserver(resize).observe(cv);

@@ -175,17 +175,18 @@
                 id="filmRange"
                 type="range"
                 step="1"
-                aria-label="Anno mostrato"
+                aria-label="Periodo mostrato"
               /><button id="filmClose" aria-label="Chiudi il filmato">✕</button>
             </div>
+            <div class="growthModes sourcePick" id="mapSource" role="group" aria-label="Fonte dei dati"><button type="button" data-source="immo" aria-pressed="true">Immobiliare.it</button><button type="button" data-source="omi" aria-pressed="false">Quotazioni OMI</button></div>
             <div class="filmActions">
               <button id="filmStart"></button>
               <button
                 class="info"
                 id="omiInfo"
-                aria-label="Fonte e metodo dei valori OMI"
+                aria-label="Fonte e metodo dei dati del filmato"
                 aria-haspopup="dialog"
-                aria-controls="omiSource"
+                
               >
                 <span>i</span>
               </button>
@@ -299,9 +300,10 @@
           Scegli Vendita o Affitto sopra la mappa per vedere l’andamento.
         </p>
         <div id="trendBody">
+          <div class="growthModes sourcePick" role="group" aria-label="Fonte dei dati"><button type="button" data-source="immo" aria-pressed="true">Immobiliare.it</button><button type="button" data-source="omi" aria-pressed="false">Quotazioni OMI</button></div>
           <h2 id="trendHead"></h2>
           <div id="facts"></div>
-          <h3>Valore al m² dal 2004</h3>
+          <h3 id="trendTitle"></h3>
           <div class="keys" id="trendKeys"></div>
           <div class="plot">
             <div id="trendPlot" class="linePlot"></div>
@@ -339,7 +341,17 @@
               <tbody id="trendTable"></tbody>
             </table>
           </details>
-          <p>
+          <p data-only="immo">
+            Dati:
+            <a
+              href="https://www.immobiliare.it/mercato-immobiliare/piemonte/torino/"
+              target="_blank"
+              rel="noopener"
+              >Immobiliare.it</a
+            >, medie mensili dei prezzi richiesti negli annunci, non corrette per
+            l’inflazione. Il prezzo concordato alla firma può essere diverso.
+          </p>
+          <p data-only="omi">
             Dati: Agenzia delle Entrate - OMI, tramite
             <a
               href="https://3eurotools.it/api-quotazioni-immobiliari"
@@ -347,8 +359,7 @@
               rel="noopener"
               >3eurotools.it</a
             >. Abitazioni civili in stato normale, valori non corretti per
-            l’inflazione. Non sono i prezzi degli annunci usati nelle altre
-            schede.
+            l’inflazione. Non sono i prezzi degli annunci.
           </p>
         </div>
       </div>
@@ -363,10 +374,7 @@
         <p id="growthIntro"></p>
         <div id="growthView">
           <div class="growthBars">
-          <div class="growthModes" role="group" aria-label="Fonte dei dati">
-            <button id="growthOmi" aria-pressed="true">Quotazioni OMI</button
-            ><button id="growthImmo" aria-pressed="false">Immobiliare.it</button>
-          </div>
+          <div class="growthModes sourcePick" role="group" aria-label="Fonte dei dati"><button type="button" data-source="immo" aria-pressed="true">Immobiliare.it</button><button type="button" data-source="omi" aria-pressed="false">Quotazioni OMI</button></div>
           <div class="growthModes" role="group" aria-label="Periodo del grafico">
             <button id="growthRecent" aria-pressed="true">Ultimi anni</button
             ><button id="growthLong" aria-pressed="false">Dal 2018</button>
@@ -462,6 +470,7 @@
         hidden
       >
         <h2>Quanto ha reso la tua casa?</h2>
+        <div class="growthModes sourcePick" role="group" aria-label="Fonte dei dati"><button type="button" data-source="immo" aria-pressed="true">Immobiliare.it</button><button type="button" data-source="omi" aria-pressed="false">Quotazioni OMI</button></div>
         <form id="homeForm" novalidate>
           <label class="wide"
             >Indirizzo con civico
@@ -557,8 +566,9 @@
     <p>
       <strong>Zona evidenziata.</strong> Seleziona una zona sulla mappa per
       colorarla di arancione. Il riquadro mostra la cifra degli annunci e, nel
-      grafico, l’andamento dal 2004 secondo le quotazioni OMI dell’Agenzia delle
-      Entrate. Sono misure diverse: i valori non coincidono.
+      grafico, l’andamento secondo la fonte scelta: gli annunci dal 2018 oppure
+      le quotazioni OMI dell’Agenzia delle Entrate dal 2004. Sono misure
+      diverse: i valori non coincidono.
     </p>
     <form method="dialog"><button>Chiudi</button></form>
   </dialog>
@@ -584,6 +594,11 @@
     <p>
       Il portale raggruppa Aurora, Barriera di Milano e Rebaudengo. La mappa
       distingue Aurora ma applica la stessa media alle due aree.
+    </p>
+    <p>
+      <strong>Dal 2018.</strong> Filmato, Andamento, Crescita e Analisi
+      Appartamento possono usare le serie mensili pubblicate dal portale, da
+      agosto 2018 a novembre 2026, rilevate il 14 dicembre 2026.
     </p>
     <form method="dialog"><button>Chiudi</button></form>
   </dialog>
@@ -635,18 +650,14 @@
       confronto riguarda due mesi omologhi. I dati sono statici e la fonte
       online può aggiornarsi.
     </p>
-    <h3>Perché due periodi diversi</h3>
+    <h3>Due fonti, mai mescolate</h3>
     <p>
-      I pulsanti dei periodi mostrano i prezzi richiesti su Immobiliare.it:
-      abbiamo solo novembre 2026, più novembre 2025 ricostruito. Il filmato e la
-      scheda Andamento usano le quotazioni OMI dell’Agenzia delle Entrate,
-      disponibili per ogni anno dal 2004. Sono misure diverse e i valori non
-      coincidono.
-    </p>
-    <p>
-      Nella scheda Crescita si può scegliere la fonte. La vista Immobiliare.it
-      usa le serie mensili dei prezzi richiesti pubblicate dal portale, da
-      agosto 2018 a novembre 2026, rilevate il 14 dicembre 2026.
+      Filmato, riquadro della zona, Andamento, Crescita e Analisi Appartamento
+      usano la fonte scelta. Immobiliare.it: serie mensili dei prezzi richiesti
+      negli annunci, da agosto 2018 a novembre 2026, rilevate il 14 dicembre
+      2026. OMI: quotazioni annuali dell’Agenzia delle Entrate, dal 2004. Sono
+      misure diverse, su zone con confini diversi: non ne facciamo una media. I
+      pulsanti dei periodi sopra la mappa mostrano sempre gli annunci.
     </p>
     <h3>Come leggere la mappa</h3>
     <p>
@@ -689,7 +700,9 @@
     </p>
     <h3>Andamento</h3>
     <p>
-      La scheda usa le quotazioni dell’Osservatorio del Mercato Immobiliare:
+      Con Immobiliare.it la scheda usa le medie mensili del portale e il
+      confronto parte dal novembre dell’anno scelto (agosto per il 2018). Con
+      OMI usa le quotazioni dell’Osservatorio del Mercato Immobiliare:
       punto medio fra minimo e massimo, abitazioni civili in stato normale. Il
       2026 comprende solo il primo semestre. Nel 2024 l’Agenzia ha rivisto le
       zone: per unire i periodi usiamo, anno per anno, la variazione media delle
@@ -703,9 +716,10 @@
     <h3>Analisi Appartamento</h3>
     <p>
       La stima confronta due valori. Il primo aggiorna il prezzo pagato con
-      l’andamento OMI della zona dall’anno di acquisto. Il secondo moltiplica il
-      valore medio OMI di oggi per i metri quadri. Se la serie della zona non
-      copre quell’anno, usiamo l’andamento di Torino. Il confronto con
+      l’andamento della zona dall’anno di acquisto. Il secondo moltiplica il
+      valore medio di oggi per i metri quadri. Usa la fonte scelta; per gli
+      acquisti prima del 2018 solo l’OMI. Se la serie OMI della zona non copre
+      quell’anno, usiamo l’andamento di Torino. Il confronto con
       l’inflazione è facoltativo e usa l’indice
       <a
         href="https://tno.camcom.it/sites/default/files/allegati/Studi-Prezzi/indice-istat-foi-annuo_2025.pdf"

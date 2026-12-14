@@ -42,29 +42,33 @@ const money = (v) => fmt(Math.round(v / 100) * 100) + " €",
 
 function analyse({ unit, mq, paid, year }) {
   const u = +unit,
+    // Gli annunci partono dal 2018: per gli acquisti precedenti si usa l'OMI.
+    kind = year >= 2018 ? dataSource : "omi",
     end = OMI_YEARS.at(-1),
-    own = series(u, "sale"),
-    city = series("city", "sale"),
+    start = SRC[kind].at(year),
+    own = series(u, "sale", kind),
+    city = series("city", "sale", kind),
     at = (s, y) => s.find((p) => p.y === y)?.v ?? null,
     // Senza un valore della zona nell'anno d'acquisto si usa l'andamento cittadino.
-    local = at(own, year) != null,
-    path = (local ? own : city).filter((p) => p.y >= year),
+    local = at(own, start) != null,
+    path = (local ? own : city).filter((p) => p.y >= start),
     growth = path.at(-1).v / path[0].v,
-    today = at(own, end),
+    today = at(own, SRC[kind].last),
     byTrend = paid * growth,
     byZone = today == null ? null : today * mq,
     values = [byTrend, byZone ?? byTrend].sort((a, b) => a - b),
-    rent = series(u, "rent").at(-1)?.v ?? null,
+    rent = series(u, "rent", kind).at(-1)?.v ?? null,
     prices = inflation(year, end);
   return {
+    kind,
     name: rows[u].name,
     local,
     end,
     years: end - year,
     path: path.map((p) => ({ y: p.y, v: (paid * p.v) / path[0].v })),
     growth: 100 * (growth - 1),
-    city: 100 * (at(city, end) / at(city, year) - 1),
-    then: at(own, year),
+    city: 100 * (city.at(-1).v / at(city, start) - 1),
+    then: at(own, start),
     perSqm: paid / mq,
     byTrend,
     byZone,
@@ -81,6 +85,7 @@ function renderHome() {
   $("homeForget").hidden = !home;
   if (!home) return;
   const r = analyse(home),
+    omi = r.kind === "omi",
     [low, high] = r.values,
     close = high / low < 1.03,
     // Il confronto con l'inflazione è facoltativo.
@@ -109,7 +114,12 @@ function renderHome() {
     fmt(home.paid) +
     " € nel " +
     home.year +
-    ". Stima sui valori OMI, per una casa in stato normale.";
+    (omi
+      ? ". Stima sui valori OMI, per una casa in stato normale."
+      : ". Stima sui prezzi richiesti negli annunci di Immobiliare.it.") +
+    (omi && dataSource === "immo"
+      ? " Gli annunci partono dal 2018: per questo acquisto uso l’OMI."
+      : "");
   $("homeFacts").replaceChildren(
     fact("Sul prezzo pagato", span(...r.gain)),
     ...(r.years
@@ -150,7 +160,7 @@ function renderHome() {
     gap == null
       ? item(
           "Prezzo d’acquisto non confrontabile",
-          "Per questa zona non c’è un valore OMI nel " + home.year + ".",
+          "Per questa zona non c’è un valore nel " + home.year + ".",
         )
       : item(
           Math.abs(gap) < 5
@@ -210,16 +220,17 @@ function renderHome() {
           ". Prima di tasse, spese e mesi sfitti.",
       ),
     );
-  list.push(
-    item(
-      "Prezzo da annuncio: circa " + money(r.asking),
-      "Media richiesta su Immobiliare.it " +
-        (rows[home.unit].shared
-          ? "per Aurora, Barriera di Milano e Rebaudengo insieme"
-          : "nella macrozona " + rows[home.unit].name) +
-        ". Chi vende spesso chiede più di quanto incassa.",
-    ),
-  );
+  if (omi)
+    list.push(
+      item(
+        "Prezzo da annuncio: circa " + money(r.asking),
+        "Media richiesta su Immobiliare.it " +
+          (rows[home.unit].shared
+            ? "per Aurora, Barriera di Milano e Rebaudengo insieme"
+            : "nella macrozona " + rows[home.unit].name) +
+          ". Chi vende spesso chiede più di quanto incassa.",
+      ),
+    );
   $("homeList").replaceChildren(...list);
   $("homeHow").textContent =
     "I due valori: " +
@@ -229,8 +240,10 @@ function renderHome() {
     (r.byZone
       ? "; " +
         money(r.byZone) +
-        " è il valore medio OMI della zona per i tuoi m²."
-      : ". Per questa zona manca il valore medio OMI.") +
+        (omi
+          ? " è il valore medio OMI della zona per i tuoi m²."
+          : " è il prezzo medio richiesto oggi nella zona per i tuoi m².")
+      : ". Per questa zona manca il valore medio di oggi.") +
     " Una casa ristrutturata può valere di più, una da sistemare di meno.";
   $("homeRealBox").hidden = !r.years;
   $("homeChartTitle").textContent = real
@@ -268,7 +281,8 @@ function renderHome() {
         box: $("homePlot"),
         tip: $("homeTip"),
         keys: $("homeKeys"),
-        from: home.year,
+        from: years[0],
+        kind: r.kind,
         left: 62,
         text: (v) => money(v),
         label: "Valore stimato della casa anno per anno",

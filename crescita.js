@@ -44,8 +44,7 @@ const SOURCES = {
     pick: "Campidoglio, San Donato, Cit Turin",
   },
 };
-let growthKind = "omi";
-const source = () => SOURCES[growthKind];
+const source = () => SOURCES[dataSource];
 // Variazione fra «from» e «at»: con i decimali il passaggio è graduale.
 function growthData(from, at = source().last) {
   const src = source(),
@@ -80,10 +79,10 @@ function growthData(from, at = source().last) {
 }
 
 // Scheda Crescita: grafico prezzi-affitti, zona scelta ed elenco filtrato.
-let growthPick = "C8",
+let growthPick = source().pick,
   growthDots = [],
   growthLong = false,
-  growthTime = SOURCES.omi.last,
+  growthTime = source().last,
   growthRun = 0,
   growthScene = null;
 // Dove stava ogni nome al fotogramma precedente, per non farlo saltare.
@@ -108,7 +107,7 @@ function growthLede() {
   if (!growthOpen() || !wideGrowth.matches) return false;
   const year = growthSince(),
     all = growthData(year);
-  const immo = growthKind === "immo";
+  const immo = dataSource === "immo";
   $("lede").textContent = "Dove cresce il valore delle case?";
   $("ledeText").textContent =
     "In " +
@@ -154,7 +153,7 @@ function renderGrowth() {
     list = all
       .filter((a) => a.price <= cap && keep(a))
       .sort((a, b) => order(a, b) || a.z.n.localeCompare(b.z.n, "it"));
-  const immo = growthKind === "immo",
+  const immo = dataSource === "immo",
     src = source(),
     period = immo
       ? monthText(year) + " → " + monthText(src.last)
@@ -163,8 +162,6 @@ function renderGrowth() {
     ? "Confronta i prezzi e i canoni richiesti negli annunci di Immobiliare.it nelle 17 zone del portale, fino a novembre 2026."
     : "Confronta le quotazioni di vendita e i canoni delle zone OMI di tutta Torino. Il confronto termina al primo semestre 2026.";
   $("growthZoneHead").textContent = immo ? "Zona" : "Zona OMI";
-  $("growthOmi").setAttribute("aria-pressed", String(!immo));
-  $("growthImmo").setAttribute("aria-pressed", String(immo));
   if (!all.some((a) => a.z.c === growthPick)) growthPick = all[0].z.c;
   const picked = all.find((a) => a.z.c === growthPick),
     change = (v) => el("b", signed(v, 1), v > 0 ? "gain" : v < 0 ? "loss" : "");
@@ -327,22 +324,27 @@ function playGrowth() {
   cancelAnimationFrame(growthRun);
   growthRun = requestAnimationFrame(step);
 }
-// Cambia fonte o periodo; la vista animata riparte dall'inizio.
-function setGrowth(kind, long) {
-  if (kind === growthKind && long === growthLong) return;
-  pauseGrowth();
-  if (kind !== growthKind) {
-    source().pick = growthPick;
-    growthKind = kind;
-    growthPick = source().pick;
-  }
-  growthLong = long;
+// Con un altro periodo o un'altra fonte la vista animata riparte dall'inizio.
+function restartGrowth() {
   growthSpots.clear();
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  growthTime = long && !still ? source().first : source().last;
+  growthTime = growthLong && !still ? source().first : source().last;
+}
+function switchGrowthSource(next) {
+  pauseGrowth();
+  source().pick = growthPick;
+  growthPick = SOURCES[next].pick;
+  growthSpots.clear();
+  growthTime = growthLong ? SOURCES[next].first : SOURCES[next].last;
+}
+function setGrowth(long) {
+  if (long === growthLong) return;
+  pauseGrowth();
+  growthLong = long;
+  restartGrowth();
   renderGrowth();
   // Chi preferisce meno movimento vede l'ultimo periodo e usa il cursore.
-  if (long && !still) playGrowth();
+  if (growthTime !== source().last) playGrowth();
 }
 function pickGrowth(code) {
   growthPick = code;
@@ -572,10 +574,8 @@ function initGrowth() {
       return best;
     };
   $("tabGrowth").onclick = () => showTab("growth");
-  $("growthRecent").onclick = () => setGrowth(growthKind, false);
-  $("growthLong").onclick = () => setGrowth(growthKind, true);
-  $("growthOmi").onclick = () => setGrowth("omi", growthLong);
-  $("growthImmo").onclick = () => setGrowth("immo", growthLong);
+  $("growthRecent").onclick = () => setGrowth(false);
+  $("growthLong").onclick = () => setGrowth(true);
   $("growthPlay").onclick = () => (growthRun ? pauseGrowth() : playGrowth());
   $("growthRange").oninput = () => {
     pauseGrowth();
